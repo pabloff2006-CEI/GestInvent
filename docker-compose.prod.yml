@@ -1,0 +1,46 @@
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gestinvent_web_prod
+    restart: unless-stopped
+    command: gunicorn gestinvent_core.wsgi:application --bind 0.0.0.0:8000 --workers 3
+    env_file:
+      - .env.prod
+    expose:
+      - "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - gestinvent_internal
+      - nginx_proxy
+
+  db:
+    image: postgres:17
+    container_name: gestinvent_db_prod
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gestinvent_internal
+
+volumes:
+  postgres_prod_data:
+
+networks:
+  gestinvent_internal:
+    driver: bridge
+
+  nginx_proxy:
+    external: true
+    name: nginx-proxy-manager_default

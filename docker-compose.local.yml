@@ -7,7 +7,7 @@ services:
     container_name: gestinvent_web_local
     command: python manage.py runserver 0.0.0.0:8000
     volumes:
-      - ./backend:/app
+      - ./:/app
     ports:
       - "8000:8000"
     env_file:
