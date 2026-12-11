@@ -1,0 +1,22 @@
+# Entornos virtuales
+.venv/
+venv/
+
+# Variables de entorno
+.env
+.env.*
+
+# Excepciones para plantillas de entorno públicas
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Django
+staticfiles/
+media/
+
+# IDE
+.idea/
+.vscode/
