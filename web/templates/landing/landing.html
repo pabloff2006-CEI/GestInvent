@@ -1,0 +1,143 @@
+
+{% extends "base.html" %}
+
+{% block title %}GestInvent | Gestión de inventario{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="container hero-content">
+
+        <div class="hero-text">
+            <span class="eyebrow">
+                GESTIÓN EMPRESARIAL · INVENTARIO
+            </span>
+
+            <h1>
+                Gestiona tu inventario.
+                <span>Controla tu negocio.</span>
+            </h1>
+
+            <p class="hero-description">
+                GestInvent centraliza la gestión de productos,
+                proveedores y ubicaciones en un único espacio,
+                facilitando el control y la organización de tu inventario.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{% url 'login' %}" class="button button-primary">
+                    Acceder a GestInvent
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <p class="hero-note">
+                Plataforma de gestión interna para usuarios autorizados.
+            </p>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="visual-label">GESTIÓN / CONTROL / ORGANIZACIÓN</div>
+
+            <div class="visual-mark">
+                G<span>.</span>
+            </div>
+
+            <div class="visual-bars">
+                <div class="visual-bar bar-one"></div>
+                <div class="visual-bar bar-two"></div>
+                <div class="visual-bar bar-three"></div>
+                <div class="visual-bar bar-four"></div>
+            </div>
+
+            <div class="visual-caption">
+                <span>GESTINVENT</span>
+                <span>01 — 04</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<section class="features" id="about">
+    <div class="container">
+
+        <div class="section-heading">
+            <span class="eyebrow">UNA GESTIÓN CENTRALIZADA</span>
+
+            <h2>
+                Todo organizado.
+                <span>Todo bajo control.</span>
+            </h2>
+
+            <p>
+                Una herramienta diseñada para facilitar el trabajo
+                diario y mantener la información del inventario
+                organizada y accesible.
+            </p>
+        </div>
+
+        <div class="feature-list">
+
+            <article class="feature-item">
+                <span class="feature-number">01</span>
+
+                <div>
+                    <h3>Productos</h3>
+                    <p>
+                        Información de productos, referencias,
+                        costes y precios de venta.
+                    </p>
+                </div>
+
+                <span class="feature-arrow" aria-hidden="true">↗</span>
+            </article>
+
+            <article class="feature-item">
+                <span class="feature-number">02</span>
+
+                <div>
+                    <h3>Proveedores</h3>
+                    <p>
+                        Organización de proveedores y sus
+                        referencias asociadas.
+                    </p>
+                </div>
+
+                <span class="feature-arrow" aria-hidden="true">↗</span>
+            </article>
+
+            <article class="feature-item">
+                <span class="feature-number">03</span>
+
+                <div>
+                    <h3>Inventario</h3>
+                    <p>
+                        Control de existencias, ubicaciones
+                        y fechas de recuento.
+                    </p>
+                </div>
+
+                <span class="feature-arrow" aria-hidden="true">↗</span>
+            </article>
+
+        </div>
+    </div>
+</section>
+
+
+<section class="access-section">
+    <div class="container access-content">
+        <div>
+            <span class="eyebrow">ACCESO A LA PLATAFORMA</span>
+            <h2>Empieza a trabajar con GestInvent.</h2>
+        </div>
+
+        <a href="{% url 'login' %}" class="button button-primary">
+            Iniciar sesión →
+        </a>
+    </div>
+</section>
+
+{% endblock %}
