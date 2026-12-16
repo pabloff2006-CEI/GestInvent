@@ -1,5 +1,6 @@
 
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -12,6 +13,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
@@ -22,6 +24,7 @@
 <body class="{% block body_class %}{% endblock %}">
 
     {% block page_content %}
+
         <header class="site-header">
             <div class="container header-content">
 
@@ -35,11 +38,37 @@
                 </nav>
 
                 <div class="header-actions">
+
                     {% block header_actions %}
-                        <a href="{% url 'login' %}" class="button button-outline">
-                            Iniciar sesión
-                        </a>
+
+                        {% if user.is_authenticated %}
+
+                            <span class="header-user">
+                                Hola, {{ user.username }}
+                            </span>
+
+                            <a href="{% url 'dashboard' %}" class="button button-outline">
+                                Mi panel
+                            </a>
+
+                            <form action="{% url 'logout' %}" method="post">
+                                {% csrf_token %}
+
+                                <button type="submit" class="button button-outline">
+                                    Cerrar sesión
+                                </button>
+                            </form>
+
+                        {% else %}
+
+                            <a href="{% url 'login' %}" class="button button-outline">
+                                Iniciar sesión
+                            </a>
+
+                        {% endif %}
+
                     {% endblock %}
+
                 </div>
 
             </div>
@@ -51,13 +80,16 @@
 
         <footer class="site-footer">
             <div class="container footer-content">
+
                 <span class="brand footer-brand">
                     GESTINVENT<span>.</span>
                 </span>
 
                 <p>Gestión de inventario y productos.</p>
+
             </div>
         </footer>
+
     {% endblock %}
 
 </body>
