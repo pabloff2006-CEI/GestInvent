@@ -56,8 +56,21 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
 
-    'web'
+    'web',
+
+    "django_icons"
 ]
+
+DJANGO_ICONS = {
+    "ICONS": {
+        "edit": {
+            "name": "fa-solid fa-pen-to-square",
+        },
+        "delete": {
+            "name": "fa-solid fa-trash-can",
+        },
+    },
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

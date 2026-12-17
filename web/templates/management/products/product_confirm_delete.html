@@ -1,0 +1,77 @@
+
+{% extends "management/base_management.html" %}
+
+{% block management_title %}Eliminar producto | GestInvent{% endblock %}
+{% block breadcrumb %}Eliminar producto{% endblock %}
+
+{% block management_content %}
+
+<section class="product-delete">
+
+    <header class="product-delete__header">
+        <h1 class="product-delete__title">Eliminar producto</h1>
+        <p class="product-delete__description">
+            Estás a punto de eliminar un producto del inventario.
+            Comprueba sus datos antes de continuar.
+        </p>
+    </header>
+
+    <div class="product-delete__card">
+
+        <div class="product-delete__notice">
+            <h2 class="product-delete__notice-title">
+                Esta acción no se puede deshacer
+            </h2>
+            <p class="product-delete__notice-description">
+                El producto se eliminará permanentemente de GestInvent.
+                Tendrás que volver a registrarlo si necesitas recuperarlo.
+            </p>
+        </div>
+
+        <div class="product-delete__details">
+            <div class="product-delete__detail">
+                <span class="product-delete__label">Código del producto</span>
+                <span class="product-delete__value">{{ product.code }}</span>
+            </div>
+
+            <div class="product-delete__detail">
+                <span class="product-delete__label">Descripción</span>
+                <span class="product-delete__value">{{ product.description }}</span>
+            </div>
+        </div>
+
+        <form method="post" class="product-delete__form">
+            {% csrf_token %}
+
+            <div class="product-delete__confirmation">
+                <label for="{{ form.confirmation.id_for_label }}"
+                       class="product-delete__label">
+                    Para confirmar, escribe la descripción exacta del producto:
+                </label>
+
+                {{ form.confirmation }}
+
+                {% if form.confirmation.errors %}
+                    <div class="product-delete__error">
+                        {{ form.confirmation.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="product-delete__actions">
+                <a href="{% url 'product_list' %}"
+                   class="product-delete__cancel">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="product-delete__submit">
+                    Eliminar producto
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

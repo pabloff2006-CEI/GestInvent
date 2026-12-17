@@ -1,6 +1,8 @@
 
 {% extends "management/base_management.html" %}
 
+{% load icons %}
+
 {% block management_title %}Productos | GestInvent{% endblock %}
 {% block breadcrumb %}Productos{% endblock %}
 
@@ -8,8 +10,8 @@
 
 <section class="products">
 
-
     <header class="products__header">
+
         <div class="products__heading">
             <h1 class="products__title">Productos</h1>
             <p class="products__description">
@@ -17,10 +19,26 @@
             </p>
         </div>
 
-        <div class="products__summary">
-            <span class="products__summary-label">Productos registrados</span>
-            <span class="products__summary-value">{{ products.count }}</span>
+        <div class="products__header-actions">
+
+            <div class="products__summary">
+                <span class="products__summary-label">Productos registrados</span>
+                <span class="products__summary-value">{{ products.count }}</span>
+            </div>
+
+            {% if perms.web.add_product %}
+                <a
+                    href="{% url 'product_create' %}"
+                    class="products__create-button"
+                    aria-label="Añadir producto"
+                    title="Añadir producto"
+                >
+                    +
+                </a>
+            {% endif %}
+
         </div>
+
     </header>
 
     <div class="products__card">
@@ -48,6 +66,7 @@
                             <th scope="col">Precio de venta</th>
                             <th scope="col">Margen</th>
                             <th scope="col">Rentabilidad</th>
+                            <th scope="col">Acciones</th>
                         </tr>
                     </thead>
 
@@ -89,6 +108,34 @@
                                     {% else %}
                                         <span class="products__undefined">No definido</span>
                                     {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="products__actions">
+
+                                        {% if perms.web.change_product %}
+                                            <a
+                                                href="{% url 'product_update' product.pk %}"
+                                                class="products__action"
+                                                aria-label="Editar {{ product.code }}"
+                                                title="Editar producto"
+                                            >
+                                                {% icon 'edit' %}
+                                            </a>
+                                        {% endif %}
+
+                                        {% if perms.web.delete_product %}
+                                            <a
+                                                href="{% url 'product_delete' product.pk %}"
+                                                class="products__action products__action--delete"
+                                                aria-label="Eliminar {{ product.code }}"
+                                                title="Eliminar producto"
+                                            >
+                                                {% icon 'delete' %}
+                                            </a>
+                                        {% endif %}
+
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}

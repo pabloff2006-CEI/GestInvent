@@ -1,0 +1,164 @@
+
+{% extends "management/base_management.html" %}
+
+{% block management_title %}
+    {% if form.instance.pk %}
+        GestInvent | Editar producto
+    {% else %}
+        GestInvent | Nuevo producto
+    {% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'product_list' %}">Productos</a>
+    <span aria-hidden="true">/</span>
+    {% if form.instance.pk %}
+        Editar producto
+    {% else %}
+        Nuevo producto
+    {% endif %}
+{% endblock %}
+
+{% block management_content %}
+
+<section class="product-form">
+
+    <header class="product-form__header">
+
+        <div class="product-form__heading">
+            <h1 class="product-form__title">
+                {% if form.instance.pk %}
+                    Editar producto
+                {% else %}
+                    Nuevo producto
+                {% endif %}
+            </h1>
+
+            <p class="product-form__description">
+                {% if form.instance.pk %}
+                    Modifica la información del producto seleccionado.
+                {% else %}
+                    Introduce la información del nuevo producto.
+                {% endif %}
+            </p>
+        </div>
+
+    </header>
+
+    <form method="post" class="product-form__form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="product-form__errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="product-form__card">
+
+            <div class="product-form__section">
+                <h2 class="product-form__section-title">
+                    Información del producto
+                </h2>
+
+                <div class="product-form__grid">
+
+                    <div class="form-field">
+                        <label for="{{ form.code.id_for_label }}">
+                            Código <span>*</span>
+                        </label>
+                        {{ form.code }}
+                        {{ form.code.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.reference_provider.id_for_label }}">
+                            Referencia del proveedor
+                        </label>
+                        {{ form.reference_provider }}
+                        {{ form.reference_provider.errors }}
+                    </div>
+
+                    <div class="form-field form-field--full">
+                        <label for="{{ form.description.id_for_label }}">
+                            Descripción <span>*</span>
+                        </label>
+                        {{ form.description }}
+                        {{ form.description.errors }}
+                    </div>
+
+                    <div class="form-field form-field--full">
+                        <label for="{{ form.provider.id_for_label }}">
+                            Proveedor
+                        </label>
+                        {{ form.provider }}
+                        {{ form.provider.errors }}
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="product-form__section">
+
+                <h2 class="product-form__section-title">
+                    Información económica
+                </h2>
+
+                <p class="product-form__section-description">
+                    Introduce el coste y el margen o el precio de venta.
+                    Los porcentajes se calcularán automáticamente.
+                </p>
+
+                <div class="product-form__grid">
+
+                    <div class="form-field">
+                        <label for="{{ form.cost_price.id_for_label }}">
+                            Precio de coste (€) <span>*</span>
+                        </label>
+                        {{ form.cost_price }}
+                        {{ form.cost_price.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.margin_over_cost.id_for_label }}">
+                            Margen sobre coste (%)
+                        </label>
+                        {{ form.margin_over_cost }}
+                        {{ form.margin_over_cost.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.sale_price.id_for_label }}">
+                            Precio de venta (€)
+                        </label>
+                        {{ form.sale_price }}
+                        {{ form.sale_price.errors }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="product-form__actions">
+
+                <a href="{% url 'product_list' %}" class="product-form__cancel">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="product-form__submit">
+                    {% if form.instance.pk %}
+                        Guardar cambios
+                    {% else %}
+                        Guardar producto
+                    {% endif %}
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}
