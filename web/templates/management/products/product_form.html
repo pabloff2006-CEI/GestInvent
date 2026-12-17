@@ -2,20 +2,20 @@
 {% extends "management/base_management.html" %}
 
 {% block management_title %}
-    {% if form.instance.pk %}
-        GestInvent | Editar producto
-    {% else %}
-        GestInvent | Nuevo producto
-    {% endif %}
+        {% if is_create %}
+            GestInvent | Añadir producto
+        {% else %}
+            GestInvent | Editar producto
+        {% endif %}
 {% endblock %}
 
 {% block breadcrumb %}
     <a href="{% url 'product_list' %}">Productos</a>
     <span aria-hidden="true">/</span>
-    {% if form.instance.pk %}
-        Editar producto
+    {% if is_create %}
+        Añadir producto
     {% else %}
-        Nuevo producto
+        Editar producto
     {% endif %}
 {% endblock %}
 
@@ -27,10 +27,10 @@
 
         <div class="product-form__heading">
             <h1 class="product-form__title">
-                {% if form.instance.pk %}
-                    Editar producto
+                {% if is_create %}
+                    Añadir producto
                 {% else %}
-                    Nuevo producto
+                    Editar producto
                 {% endif %}
             </h1>
 

@@ -43,7 +43,10 @@ def product_create(request):
     return render(
         request,
         "management/products/product_form.html",
-        {"form": form}
+        {
+            "form": form,
+            "is_create": True,
+        }
     )
 
 
@@ -61,7 +64,10 @@ def product_update(request, pk):
     return render(
         request,
         "management/products/product_form.html",
-        {"form": form}
+        {
+            "form": form,
+            "is_create": False,
+        }
     )
 
 
