@@ -1,0 +1,115 @@
+
+{% extends "management/base_management.html" %}
+
+{% block management_title %}Productos | GestInvent{% endblock %}
+{% block breadcrumb %}Productos{% endblock %}
+
+{% block management_content %}
+
+<section class="products">
+
+
+    <header class="products__header">
+        <div class="products__heading">
+            <h1 class="products__title">Productos</h1>
+            <p class="products__description">
+                Consulta y administra los productos registrados en GestInvent.
+            </p>
+        </div>
+
+        <div class="products__summary">
+            <span class="products__summary-label">Productos registrados</span>
+            <span class="products__summary-value">{{ products.count }}</span>
+        </div>
+    </header>
+
+    <div class="products__card">
+
+        <div class="products__card-header">
+            <div>
+                <h2 class="products__card-title">Listado de productos</h2>
+                <p class="products__card-description">
+                    Información general de los productos del inventario.
+                </p>
+            </div>
+        </div>
+
+        {% if products %}
+
+            <div class="products__table-container">
+
+                <table class="products__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Código</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col">Proveedor</th>
+                            <th scope="col">Precio de coste</th>
+                            <th scope="col">Precio de venta</th>
+                            <th scope="col">Margen</th>
+                            <th scope="col">Rentabilidad</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for product in products %}
+                            <tr>
+                                <td>{{ product.code }}</td>
+                                <td>{{ product.description }}</td>
+
+                                <td>
+                                    {% if product.provider %}
+                                        {{ product.provider.name }}
+                                    {% else %}
+                                        <span class="products__undefined">Sin proveedor</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ product.cost_price|floatformat:2 }} €</td>
+
+                                <td>
+                                    {% if product.sale_price is not None %}
+                                        {{ product.sale_price|floatformat:2 }} €
+                                    {% else %}
+                                        <span class="products__undefined">No definido</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if product.margin_over_cost is not None %}
+                                        {{ product.margin_over_cost|floatformat:2 }} %
+                                    {% else %}
+                                        <span class="products__undefined">No definido</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if product.profitability is not None %}
+                                        {{ product.profitability|floatformat:2 }} %
+                                    {% else %}
+                                        <span class="products__undefined">No definido</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="products__empty">
+                <h2 class="products__empty-title">Todavía no hay productos</h2>
+                <p class="products__empty-description">
+                    Los productos que registres aparecerán aquí con toda su información.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

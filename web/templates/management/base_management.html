@@ -1,0 +1,138 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% block management_title %}GestInvent | Área de gestión{% endblock %}{% endblock %}
+
+{% block body_class %}management-page{% endblock %}
+
+{% block page_content %}
+
+<div class="management-layout">
+
+    <button
+        type="button"
+        class="management-layout__overlay"
+        id="sidebar-overlay"
+        aria-label="Cerrar menú de navegación"
+        tabindex="-1"
+    ></button>
+
+    <aside class="app-sidebar" id="app-sidebar">
+
+        <div class="app-sidebar__header">
+
+            <a href="{% url 'dashboard' %}" class="app-sidebar__brand">
+                GESTINVENT<span>.</span>
+            </a>
+
+            <button
+                type="button"
+                class="app-sidebar__toggle"
+                id="sidebar-toggle"
+                aria-label="Cerrar menú de navegación"
+                aria-controls="app-sidebar"
+                aria-expanded="false"
+            >
+                <span aria-hidden="true">&times;</span>
+            </button>
+
+        </div>
+
+        <nav class="app-sidebar__navigation" aria-label="Navegación principal">
+
+            <div class="app-sidebar__section">
+
+                <span class="app-sidebar__section-title">PRINCIPAL</span>
+
+                <a href="{% url 'dashboard' %}" class="app-sidebar__link">
+                    Dashboard
+                </a>
+
+            </div>
+
+            <div class="app-sidebar__section">
+
+                <span class="app-sidebar__section-title">GESTIÓN</span>
+
+                <a href="{% url 'product_list' %}" class="app-sidebar__link">
+                    Productos
+                </a>
+
+                <a href="#" class="app-sidebar__link">
+                    Proveedores
+                </a>
+
+                <a href="#" class="app-sidebar__link">
+                    Localizaciones
+                </a>
+
+                <a href="#" class="app-sidebar__link">
+                    Stock
+                </a>
+
+            </div>
+
+        </nav>
+
+        <div class="app-sidebar__footer">
+
+            <div class="app-sidebar__user">
+                <span class="app-sidebar__user-name">
+                    {{ request.user.username }}
+                </span>
+                <span class="app-sidebar__user-role">
+                    Área de gestión
+                </span>
+            </div>
+
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+
+                <button type="submit" class="app-sidebar__logout">
+                    Cerrar sesión
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <div class="management-layout__main">
+
+        <header class="app-header">
+
+            <button
+                type="button"
+                class="app-header__menu-button"
+                id="sidebar-open"
+                aria-label="Abrir menú de navegación"
+                aria-controls="app-sidebar"
+                aria-expanded="false"
+            >
+                <span aria-hidden="true">☰</span>
+            </button>
+
+            <div class="app-header__breadcrumb">
+                <span>GestInvent</span>
+                <span aria-hidden="true">/</span>
+                <span>{% block breadcrumb %}Dashboard{% endblock %}</span>
+            </div>
+
+            <div class="app-header__user">
+                {{ request.user.username }}
+            </div>
+
+        </header>
+
+        <main class="management-layout__content">
+            {% block management_content %}{% endblock %}
+        </main>
+
+    </div>
+
+</div>
+
+<script src="{% static 'js/sidebar.js' %}" defer></script>
+
+{% endblock %}

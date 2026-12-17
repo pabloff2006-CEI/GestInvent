@@ -1,0 +1,57 @@
+
+{% extends "management/base_management.html" %}
+
+{% block management_title %}Dashboard | GestInvent{% endblock %}
+
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block management_content %}
+
+<section class="dashboard">
+
+    <header class="dashboard__header">
+
+        <div class="dashboard__heading">
+            <span class="eyebrow">ÁREA DE GESTIÓN</span>
+
+            <h1 class="dashboard__title">
+                Dashboard
+            </h1>
+
+            <p class="dashboard__description">
+                Bienvenido, {{ request.user.username }}.
+                Desde aquí podrás gestionar la información de tu negocio.
+            </p>
+        </div>
+
+    </header>
+
+    <div class="dashboard__content">
+
+        <section class="dashboard__section">
+            <h2 class="dashboard__section-title">
+                Resumen general
+            </h2>
+
+            <p class="dashboard__section-description">
+                Aquí podrás consultar los principales indicadores
+                de GestInvent.
+            </p>
+        </section>
+
+        <section class="dashboard__section">
+            <h2 class="dashboard__section-title">
+                Actividad reciente
+            </h2>
+
+            <p class="dashboard__section-description">
+                Aquí mostraremos las últimas operaciones realizadas
+                en la aplicación.
+            </p>
+        </section>
+
+    </div>
+
+</section>
+
+{% endblock %}

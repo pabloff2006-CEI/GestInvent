@@ -45,4 +45,6 @@ urlpatterns = [
     ),
 
     path("dashboard/", views.dashboard, name="dashboard"),
+
+    path("productos/", views.product_list, name="product_list",),
 ]
