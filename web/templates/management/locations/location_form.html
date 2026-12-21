@@ -1,0 +1,91 @@
+
+{% extends "management/base_management.html" %}
+
+{% block management_title %}
+    {% if is_create %}
+        GestInvent | Añadir localización
+    {% else %}
+        GestInvent | Editar localización
+    {% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'location_list' %}">Localizaciones</a>
+    <span aria-hidden="true">/</span>
+    {% if is_create %}
+        Añadir localización
+    {% else %}
+        Editar localización
+    {% endif %}
+{% endblock %}
+
+{% block management_content %}
+<section class="location-form">
+
+    <header class="location-form__header">
+        <div class="location-form__heading">
+            <h1 class="location-form__title">
+                {% if is_create %}Añadir localización{% else %}Editar localización{% endif %}
+            </h1>
+            <p class="location-form__description">
+                {% if is_create %}
+                    Introduce la información de la nueva localización.
+                {% else %}
+                    Modifica la información de la localización seleccionada.
+                {% endif %}
+            </p>
+        </div>
+    </header>
+
+    <form method="post" class="location-form__form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="location-form__errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="location-form__card">
+
+            <div class="location-form__section">
+                <h2 class="location-form__section-title">
+                    Información de la localización
+                </h2>
+
+                <div class="location-form__grid">
+
+                    <div class="form-field">
+                        <label for="{{ form.code.id_for_label }}">
+                            Código <span>*</span>
+                        </label>
+                        {{ form.code }}
+                        {{ form.code.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.description.id_for_label }}">
+                            Descripción <span>*</span>
+                        </label>
+                        {{ form.description }}
+                        {{ form.description.errors }}
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="location-form__actions">
+                <a href="{% url 'location_list' %}" class="location-form__cancel">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="location-form__submit">
+                    {% if is_create %}Guardar localización{% else %}Guardar cambios{% endif %}
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+</section>
+{% endblock %}

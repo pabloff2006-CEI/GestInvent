@@ -87,7 +87,7 @@ class Product(models.Model):
     )
     provider = models.ForeignKey(
         "web.Provider",
-        on_delete=models.SET_NULL,
+        on_delete=models.PROTECT,
         null=True,
         blank=True,
         related_name="products"
@@ -114,6 +114,7 @@ class Stock(models.Model):
         related_name="stock_entries"
     )
     quantity = models.PositiveIntegerField(default=0)
+    minimum_quantity = models.PositiveIntegerField(default=0)
     date_last_count = models.DateField(
         null=True,
         blank=True

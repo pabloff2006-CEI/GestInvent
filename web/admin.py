@@ -69,6 +69,7 @@ class StockAdmin(admin.ModelAdmin):
         "product",
         "location",
         "quantity",
+        "minimum_quantity",
         "date_last_count",
     )
 

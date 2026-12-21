@@ -1,0 +1,92 @@
+
+{% extends "management/base_management.html" %}
+
+{% block management_title %}GestInvent | Eliminar localización{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'location_list' %}">Localizaciones</a>
+    <span aria-hidden="true">/</span>
+    Eliminar localización
+{% endblock %}
+
+{% block management_content %}
+<section class="location-delete">
+
+    <header class="location-delete__header">
+        <div class="location-delete__heading">
+            <h1 class="location-delete__title">Eliminar localización</h1>
+            <p class="location-delete__description">
+                Comprueba los datos antes de confirmar la eliminación.
+            </p>
+        </div>
+    </header>
+
+    <div class="location-delete__card">
+
+        <div class="location-delete__notice">
+            <p class="location-delete__notice-title">
+                Vas a eliminar esta localización
+            </p>
+            <p class="location-delete__notice-description">
+                Esta operación no se puede deshacer. Para continuar, escribe
+                exactamente la descripción de la localización.
+            </p>
+        </div>
+
+        <div class="location-delete__details">
+
+            <div class="location-delete__detail">
+                <span class="location-delete__label">Código</span>
+                <strong class="location-delete__value">
+                    {{ location.code }}
+                </strong>
+            </div>
+
+            <div class="location-delete__detail">
+                <span class="location-delete__label">Descripción</span>
+                <strong class="location-delete__value">
+                    {{ location.description }}
+                </strong>
+            </div>
+
+        </div>
+
+        <form method="post" class="location-delete__form" novalidate>
+            {% csrf_token %}
+
+            <div class="location-delete__confirmation">
+                <div class="form-field">
+                    <label for="{{ form.confirmation.id_for_label }}">
+                        {{ form.confirmation.label }} <span>*</span>
+                    </label>
+                    {{ form.confirmation }}
+                </div>
+
+                {% if form.confirmation.errors %}
+                    <div class="confirmation-alert confirmation-alert--error" role="alert">
+                        <p class="confirmation-alert__title">
+                            El nombre no coincide
+                        </p>
+                        <div class="confirmation-alert__message">
+                            {{ form.confirmation.errors }}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="location-delete__actions">
+                <a href="{% url 'location_list' %}" class="location-delete__cancel">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="location-delete__submit">
+                    Eliminar localización
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "management/base_management.html" %}
+
+{% block management_title %}Eliminar proveedor | GestInvent{% endblock %}
+{% block breadcrumb %}Eliminar proveedor{% endblock %}
+
+{% block management_content %}
+
+<section class="provider-delete">
+
+    <header class="provider-delete__header">
+        <h1 class="provider-delete__title">Eliminar proveedor</h1>
+        <p class="provider-delete__description">
+            Estás a punto de eliminar un proveedor de GestInvent.
+            Comprueba sus datos antes de continuar.
+        </p>
+    </header>
+
+    <div class="provider-delete__card">
+
+        <div class="provider-delete__notice">
+            <h2 class="provider-delete__notice-title">
+                Esta acción no se puede deshacer
+            </h2>
+            <p class="provider-delete__notice-description">
+                El proveedor se eliminará permanentemente de GestInvent.
+                Tendrás que volver a registrarlo si necesitas recuperarlo.
+            </p>
+        </div>
+
+        <div class="provider-delete__details">
+
+            <div class="provider-delete__detail">
+                <span class="provider-delete__label">Código de Factusol</span>
+                <span class="provider-delete__value">
+                    {{ provider.code_factusol|default:"No definido" }}
+                </span>
+            </div>
+
+            <div class="provider-delete__detail">
+                <span class="provider-delete__label">Nombre del proveedor</span>
+                <span class="provider-delete__value">{{ provider.name }}</span>
+            </div>
+
+        </div>
+
+        <form method="post" class="provider-delete__form">
+            {% csrf_token %}
+
+            <div class="provider-delete__confirmation">
+                <label
+                    for="{{ form.confirmation.id_for_label }}"
+                    class="provider-delete__label"
+                >
+                    Para confirmar, escribe el nombre exacto del proveedor:
+                </label>
+
+                {{ form.confirmation }}
+
+                {% if form.confirmation.errors %}
+                    <div class="confirmation-alert confirmation-alert--error" role="alert">
+                        <p class="confirmation-alert__title">
+                            El nombre no coincide
+                        </p>
+
+                        <div class="confirmation-alert__message">
+                            {{ form.confirmation.errors }}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="provider-delete__actions">
+
+                <a
+                    href="{% url 'provider_list' %}"
+                    class="provider-delete__cancel"
+                >
+                    Cancelar
+                </a>
+
+                <button type="submit" class="provider-delete__submit">
+                    Eliminar proveedor
+                </button>
+
+            </div>
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -52,8 +52,14 @@
                 {{ form.confirmation }}
 
                 {% if form.confirmation.errors %}
-                    <div class="product-delete__error">
-                        {{ form.confirmation.errors }}
+                    <div class="confirmation-alert confirmation-alert--error" role="alert">
+                        <p class="confirmation-alert__title">
+                            El nombre no coincide
+                        </p>
+
+                        <div class="confirmation-alert__message">
+                            {{ form.confirmation.errors }}
+                        </div>
                     </div>
                 {% endif %}
             </div>

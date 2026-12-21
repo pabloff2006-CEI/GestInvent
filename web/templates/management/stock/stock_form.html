@@ -1,0 +1,92 @@
+
+{% extends "management/base_management.html" %}
+
+{% block management_title %}
+    {% if is_create %}
+        GestInvent | Añadir stock
+    {% else %}
+        GestInvent | Editar stock
+    {% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'stock_list' %}">Stock</a>
+    <span aria-hidden="true">/</span>
+    {% if is_create %}
+        Añadir registro
+    {% else %}
+        Editar registro
+    {% endif %}
+{% endblock %}
+
+{% block management_content %}
+<section class="stock-form">
+    <header class="stock-form__header">
+        <div class="stock-form__heading">
+            <h1 class="stock-form__title">
+                {% if is_create %}Añadir registro de stock{% else %}Editar registro de stock{% endif %}
+            </h1>
+            <p class="stock-form__description">
+                {% if is_create %}
+                    Introduce las existencias de un producto en una localización.
+                {% else %}
+                    Modifica la información del registro seleccionado.
+                {% endif %}
+            </p>
+        </div>
+    </header>
+
+    <form method="post" class="stock-form__form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="stock-form__errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="stock-form__card">
+            <div class="stock-form__section">
+                <h2 class="stock-form__section-title">Información del stock</h2>
+
+                <div class="stock-form__grid">
+                    <div class="form-field">
+                        <label for="{{ form.product.id_for_label }}">Producto <span>*</span></label>
+                        {{ form.product }}
+                        {{ form.product.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.location.id_for_label }}">Localización <span>*</span></label>
+                        {{ form.location }}
+                        {{ form.location.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.quantity.id_for_label }}">Cantidad <span>*</span></label>
+                        {{ form.quantity }}
+                        {{ form.quantity.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.minimum_quantity.id_for_label }}">Stock mínimo</label>
+                        {{ form.minimum_quantity }}
+                        {{ form.minimum_quantity.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.date_last_count.id_for_label }}">Fecha del último recuento</label>
+                        {{ form.date_last_count }}
+                        {{ form.date_last_count.errors }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="stock-form__actions">
+                <a href="{% url 'stock_list' %}" class="stock-form__cancel">Cancelar</a>
+                <button type="submit" class="stock-form__submit">
+                    {% if is_create %}Guardar registro{% else %}Guardar cambios{% endif %}
+                </button>
+            </div>
+        </div>
+    </form>
+</section>
+{% endblock %}

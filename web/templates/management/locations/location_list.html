@@ -1,0 +1,112 @@
+
+{% extends "management/base_management.html" %}
+{% load icons %}
+
+{% block management_title %}GestInvent | Localizaciones{% endblock %}
+
+{% block breadcrumb %}
+    Localizaciones
+{% endblock %}
+
+{% block management_content %}
+<section class="locations">
+
+    <header class="locations__header">
+        <div class="locations__heading">
+            <h1 class="locations__title">Localizaciones</h1>
+            <p class="locations__description">
+                Consulta y administra las localizaciones del almacén.
+            </p>
+        </div>
+
+        <div class="locations__header-actions">
+            <div class="locations__summary">
+                <span class="locations__summary-label">Localizaciones registradas:</span>
+                <span class="locations__summary-value">{{ locations.count }}</span>
+            </div>
+
+            {% if perms.web.add_location %}
+                <a href="{% url 'location_create' %}" class="locations__create-button" aria-label="Añadir localización">
+                    +
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="locations__card">
+
+        <div class="locations__card-header">
+            <div>
+                <h2 class="locations__card-title">
+                    Listado de localizaciones
+                </h2>
+                <p class="locations__card-description">
+                    Localizaciones disponibles en el almacén.
+                </p>
+            </div>
+        </div>
+
+        {% if locations %}
+            <div class="locations__table-container">
+                <table class="locations__table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for location in locations %}
+                            <tr>
+                                <td>{{ location.code }}</td>
+                                <td>{{ location.description }}</td>
+                                <td>
+                                    <div class="locations__actions">
+
+                                        {% if perms.web.change_location %}
+                                            <a
+                                                href="{% url 'location_update' location.pk %}"
+                                                class="locations__action"
+                                                aria-label="Editar localización"
+                                                title="Editar"
+                                            >
+                                                {% icon 'edit' %}
+                                            </a>
+                                        {% endif %}
+
+                                        {% if perms.web.delete_location %}
+                                            <a
+                                                href="{% url 'location_delete' location.pk %}"
+                                                class="locations__action locations__action--delete"
+                                                aria-label="Eliminar localización"
+                                                title="Eliminar"
+                                            >
+                                                {% icon 'delete' %}
+                                            </a>
+                                        {% endif %}
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="locations__empty">
+                <p class="locations__empty-title">
+                    No hay localizaciones registradas.
+                </p>
+                <p class="locations__empty-description">
+                    Las localizaciones que registres aparecerán aquí.
+                </p>
+            </div>
+        {% endif %}
+
+    </div>
+
+</section>
+{% endblock %}

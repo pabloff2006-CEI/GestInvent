@@ -1,0 +1,144 @@
+
+{% extends "management/base_management.html" %}
+{% load icons %}
+
+{% block management_title %}
+    GestInvent | Stock
+{% endblock %}
+
+{% block breadcrumb %}
+    Stock
+{% endblock %}
+
+{% block management_content %}
+<section class="stock">
+    <header class="stock__header">
+        <div class="stock__heading">
+            <h1 class="stock__title">Stock</h1>
+            <p class="stock__description">
+                Consulta las existencias de productos en cada localización.
+            </p>
+        </div>
+
+        <div class="stock__header-actions">
+            <div class="stock__summary">
+                <span class="stock__summary-label">Registros de stock:</span>
+                <span class="stock__summary-value">{{ stocks.count }}</span>
+            </div>
+
+            {% if perms.web.add_stock %}
+                <a href="{% url 'stock_create' %}" class="stock__create-button" aria-label="Añadir registro de stock">+</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="stock__card">
+        <div class="stock__card-header">
+            <h2 class="stock__card-title">Existencias registradas</h2>
+        </div>
+
+        {% if stocks %}
+            <div class="stock__table-container">
+                <table class="stock__table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Localización</th>
+                            <th>Cantidad</th>
+                            <th>Stock mínimo</th>
+                            <th>Último recuento</th>
+                            <th class="stock__actions-heading">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stock in stocks %}
+                            <tr>
+                                <td>
+                                    <span class="stock__product-code">{{ stock.product.code }}</span>
+                                    <span class="stock__product-description">{{ stock.product.description }}</span>
+                                </td>
+
+                                <td>
+                                    <span class="stock__location-code">{{ stock.location.code }}</span>
+                                    <span class="stock__location-description">{{ stock.location.description }}</span>
+                                </td>
+
+                                <td>{{ stock.quantity }}</td>
+
+                                <td>
+                                    {{ stock.minimum_quantity }}
+
+                                    {% if stock.minimum_quantity > 0 and stock.quantity <= stock.minimum_quantity %}
+                                        <span class="stock__alert-container">
+                                            <button
+                                                type="button"
+                                                class="stock__alert-button"
+                                                popovertarget="stock-alert-{{ stock.pk }}"
+                                                aria-label="Consultar alerta de existencias"
+                                            >
+                                                {% icon 'alert' %}
+                                            </button>
+
+                                            <div
+                                                id="stock-alert-{{ stock.pk }}"
+                                                class="stock__alert-popover"
+                                                popover
+                                            >
+                                                <span class="stock__alert-popover-title">
+                                                    Existencias bajas
+                                                </span>
+
+                                                <p class="stock__alert-popover-message">
+                                                    La cantidad disponible ha alcanzado el stock mínimo establecido.
+                                                    Recomendamos reponer este producto.
+                                                </p>
+                                            </div>
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if stock.date_last_count %}
+                                        {{ stock.date_last_count|date:"d/m/Y" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="stock__actions">
+                                        {% if perms.web.change_stock %}
+                                            <a
+                                                href="{% url 'stock_update' stock.pk %}"
+                                                class="stock__action"
+                                                aria-label="Editar registro de stock"
+                                            >
+                                                {% icon 'edit' %}
+                                            </a>
+                                        {% endif %}
+
+                                        {% if perms.web.delete_stock %}
+                                            <a
+                                                href="{% url 'stock_delete' stock.pk %}"
+                                                class="stock__action stock__action--delete"
+                                                aria-label="Eliminar registro de stock"
+                                            >
+                                                {% icon 'delete' %}
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="stock__empty">
+                <p>No hay registros de stock.</p>
+                <p>Los registros que añadas aparecerán aquí.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

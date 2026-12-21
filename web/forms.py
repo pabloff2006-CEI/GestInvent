@@ -2,7 +2,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from django import forms
 
-from .models import Product
+from .models import Product, Provider, Location, Stock
 
 
 class ProductForm(forms.ModelForm):
@@ -54,42 +54,45 @@ class ProductForm(forms.ModelForm):
             }),
         }
 
+    def clean(self):
+        cleaned_data = super().clean()
 
-        def clean(self):
-            cleaned_data = super().clean()
+        cost = cleaned_data.get("cost_price")
+        margin = cleaned_data.get("margin_over_cost")
+        sale = cleaned_data.get("sale_price")
 
-            cost = cleaned_data.get("cost_price")
-            margin = cleaned_data.get("margin_over_cost")
-            sale = cleaned_data.get("sale_price")
+        if cost is None:
+            return cleaned_data
 
-            if cost is None:
-                return cleaned_data
+        if sale is None and margin is not None:
+            sale = cost * (
+                Decimal("1") + margin / Decimal("100")
+            )
 
-            if sale is None and margin is not None:
-                sale = cost * (Decimal("1") + margin / Decimal ("100"))
+            sale = sale.quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP,
+            )
 
-                cleaned_data["sale_price"] = sale.quantize(
-                    Decimal("0.01"),
-                    rounding=ROUND_HALF_UP,
+            cleaned_data["sale_price"] = sale
+
+        if sale is not None:
+            if cost <= 0:
+                self.add_error(
+                    "cost_price",
+                    "El coste debe ser superior a 0 para calcular los porcentajes.",
                 )
-
-            if sale is not None:
-                if cost == 0:
-                    self.add_error(
-                        "cost_price",
-                        "El coste debe ser superior a 0 para calcular los porcentajes",
-                    )
-                    return cleaned_data
+                return cleaned_data
 
             if sale <= 0:
                 self.add_error(
                     "sale_price",
-                    "El precio de venta debe ser superior a 0",
+                    "El precio de venta debe ser superior a 0.",
                 )
                 return cleaned_data
 
             margin = ((sale - cost) / cost) * Decimal("100")
-            profitability = ((sale - cost) / cost * Decimal("100"))
+            profitability = ((sale - cost) / sale) * Decimal("100")
 
             cleaned_data["margin_over_cost"] = margin.quantize(
                 Decimal("0.01"),
@@ -101,20 +104,18 @@ class ProductForm(forms.ModelForm):
                 rounding=ROUND_HALF_UP,
             )
 
-            return cleaned_data
+        return cleaned_data
 
+    def save(self, commit=True):
+        product = super().save(commit=False)
 
-        def save(self, commit=True):
-            product = super().save(commit=False)
+        product.profitability = self.cleaned_data.get("profitability")
 
-            product.profitability = self.cleaned_data.get("profitability")
+        if commit:
+            product.save()
+            self.save_m2m()
 
-
-            if commit:
-                product.save()
-                self.save_m2m()
-
-            return product
+        return product
 
 
 class ProductDeleteForm(forms.Form):
@@ -141,6 +142,175 @@ class ProductDeleteForm(forms.Form):
         if confirmation != self.product.description:
             raise forms.ValidationError(
                 "La descripción introducida no coincide con la del producto."
+            )
+
+        return confirmation
+
+
+class ProviderForm(forms.ModelForm):
+    class Meta:
+        model = Provider
+        fields = [
+            "code_factusol",
+            "name",
+        ]
+        labels = {
+            "code_factusol": "Código de Factusol",
+            "name": "Nombre",
+        }
+        widgets = {
+            "code_factusol": forms.TextInput(
+                attrs={
+                    "class": "form-field__input",
+                    "placeholder": "Código de Factusol",
+                }
+            ),
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-field__input",
+                    "placeholder": "Nombre del proveedor",
+                }
+            ),
+        }
+
+class ProviderDeleteForm(forms.Form):
+    confirmation = forms.CharField(
+        label="Nombre del proveedor",
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-field__input",
+                "placeholder": "Escribe el nombre del proveedor",
+                "autocomplete": "off",
+                "spellcheck": "false",
+            }
+        ),
+    )
+
+    def __init__(self, *args, provider, **kwargs):
+        self.provider = provider
+        super().__init__(*args, **kwargs)
+
+    def clean_confirmation(self):
+        confirmation = self.cleaned_data["confirmation"].strip()
+
+        if confirmation != self.provider.name:
+            raise forms.ValidationError(
+                "El nombre introducido no coincide con el del proveedor."
+            )
+
+        return confirmation
+
+
+class LocationForm(forms.ModelForm):
+
+    class Meta:
+        model = Location
+        fields = ["code", "description"]
+        labels = {
+            "code": "Código",
+            "description": "Descripción",
+        }
+        widgets = {
+            "code": forms.TextInput(attrs={
+                "class": "form-field__input",
+                "placeholder": "Código de la localización",
+            }),
+            "description": forms.TextInput(attrs={
+                "class": "form-field__input",
+                "placeholder": "Descripción de la localización",
+            }),
+        }
+
+
+class LocationDeleteForm(forms.Form):
+    confirmation = forms.CharField(
+        label="Descripción de la localización",
+        widget=forms.TextInput(attrs={
+            "class": "form-field__input",
+            "placeholder": "Escribe la descripción de la localización",
+            "autocomplete": "off",
+            "spellcheck": "false",
+        }),
+    )
+
+    def __init__(self, *args, location, **kwargs):
+        self.location = location
+        super().__init__(*args, **kwargs)
+
+    def clean_confirmation(self):
+        confirmation = self.cleaned_data["confirmation"].strip()
+
+        if confirmation != self.location.description:
+            raise forms.ValidationError(
+                "La descripción introducida no coincide con la de la localización."
+            )
+
+        return confirmation
+
+
+class StockForm(forms.ModelForm):
+    class Meta:
+        model = Stock
+        fields = [
+            "product",
+            "location",
+            "quantity",
+            "minimum_quantity",
+            "date_last_count",
+        ]
+        labels = {
+            "product": "Producto",
+            "location": "Localización",
+            "quantity": "Cantidad",
+            "minimum_quantity": "Stock mínimo",
+            "date_last_count": "Fecha del último recuento",
+        }
+        widgets = {
+            "product": forms.Select(attrs={"class": "form-field__select"}),
+            "location": forms.Select(attrs={"class": "form-field__select"}),
+            "quantity": forms.NumberInput(attrs={
+                "class": "form-field__input",
+                "placeholder": "0",
+                "min": "0",
+                "step": "1",
+            }),
+            "minimum_quantity": forms.NumberInput(attrs={
+                "class": "form-field__input",
+                "placeholder": "0",
+                "min": "0",
+                "step": "1",
+            }),
+            "date_last_count": forms.DateInput(attrs={
+                "class": "form-field__input",
+                "type": "date",
+            }),
+        }
+
+
+class StockDeleteForm(forms.Form):
+    confirmation = forms.CharField(
+        label="Producto y localización",
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-field__input",
+                "placeholder": "Código del producto - Código de la localización",
+                "autocomplete": "off",
+                "spellcheck": "false",
+            }
+        ),
+    )
+
+    def __init__(self, *args, stock, **kwargs):
+        self.stock = stock
+        super().__init__(*args, **kwargs)
+
+    def clean_confirmation(self):
+        confirmation = self.cleaned_data["confirmation"].strip()
+        expected = f"{self.stock.product.code} - {self.stock.location.code}"
+
+        if confirmation != expected:
+            raise forms.ValidationError(
+                "Los códigos introducidos no coinciden con el registro de stock."
             )
 
         return confirmation

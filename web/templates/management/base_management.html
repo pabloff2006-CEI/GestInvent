@@ -59,15 +59,15 @@
                     Productos
                 </a>
 
-                <a href="#" class="app-sidebar__link">
+                <a href="{% url 'provider_list' %}" class="app-sidebar__link">
                     Proveedores
                 </a>
 
-                <a href="#" class="app-sidebar__link">
+                <a href="{% url 'location_list' %}" class="app-sidebar__link">
                     Localizaciones
                 </a>
 
-                <a href="#" class="app-sidebar__link">
+                <a href="{% url 'stock_list' %}" class="app-sidebar__link">
                     Stock
                 </a>
 
@@ -126,7 +126,19 @@
         </header>
 
         <main class="management-layout__content">
+
+            {% if messages %}
+                <div class="management-messages" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="management-messages__item management-messages__item--{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
             {% block management_content %}{% endblock %}
+
         </main>
 
     </div>

@@ -5,8 +5,18 @@ from django.contrib import messages
 from django.db.models.deletion import ProtectedError
 from django.views.decorators.http import require_http_methods
 
-from .forms import ProductForm, ProductDeleteForm
-from .models import Product
+from .forms import (
+    ProductForm,
+    ProductDeleteForm,
+    ProviderForm,
+    ProviderDeleteForm,
+    LocationForm,
+    LocationDeleteForm,
+    StockForm,
+    StockDeleteForm,
+)
+
+from .models import Product, Provider, Location, Stock
 
 
 def landing(request):
@@ -104,4 +114,257 @@ def product_delete(request, pk):
             "product": product,
             "form": form,
         }
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.view_provider", raise_exception=True)
+def provider_list(request):
+    providers = Provider.objects.order_by("name")
+
+    return render(
+        request,
+        "management/providers/provider_list.html",
+        {"providers": providers}
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.add_provider", raise_exception=True)
+def provider_create(request):
+    form = ProviderForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "El proveedor se ha creado correctamente.")
+        return redirect("provider_list")
+
+    return render(
+        request,
+        "management/providers/provider_form.html",
+        {
+            "form": form,
+            "is_create": True,
+        }
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.change_provider", raise_exception=True)
+def provider_update(request, pk):
+    provider = get_object_or_404(Provider, pk=pk)
+    form = ProviderForm(request.POST or None, instance=provider)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Los cambios se han guardado correctamente.")
+        return redirect("provider_list")
+
+    return render(
+        request,
+        "management/providers/provider_form.html",
+        {
+            "form": form,
+            "is_create": False,
+        }
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.delete_provider", raise_exception=True)
+@require_http_methods(["GET", "POST"])
+def provider_delete(request, pk):
+    provider = get_object_or_404(Provider, pk=pk)
+
+    form = ProviderDeleteForm(
+        request.POST if request.method == "POST" else None,
+        provider=provider,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        try:
+            provider.delete()
+        except ProtectedError:
+            messages.error(
+                request,
+                "No se puede eliminar este proveedor porque tiene productos asociados."
+            )
+        else:
+            messages.success(
+                request,
+                "El proveedor se ha eliminado correctamente."
+            )
+            return redirect("provider_list")
+
+    return render(
+        request,
+        "management/providers/provider_confirm_delete.html",
+        {
+            "provider": provider,
+            "form": form,
+        }
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.view_location", raise_exception=True)
+def location_list(request):
+    locations = Location.objects.order_by("code")
+
+    return render(
+        request,
+        "management/locations/location_list.html",
+        {"locations": locations}
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.add_location", raise_exception=True)
+def location_create(request):
+    form = LocationForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "La localización se ha creado correctamente.")
+        return redirect("location_list")
+
+    return render(
+        request,
+        "management/locations/location_form.html",
+        {"form": form, "is_create": True}
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.change_location", raise_exception=True)
+def location_update(request, pk):
+    location = get_object_or_404(Location, pk=pk)
+    form = LocationForm(request.POST or None, instance=location)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Los cambios se han guardado correctamente.")
+        return redirect("location_list")
+
+    return render(
+        request,
+        "management/locations/location_form.html",
+        {"form": form, "is_create": False}
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.delete_location", raise_exception=True)
+@require_http_methods(["GET", "POST"])
+def location_delete(request, pk):
+    location = get_object_or_404(Location, pk=pk)
+
+    form = LocationDeleteForm(
+        request.POST if request.method == "POST" else None,
+        location=location,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        try:
+            location.delete()
+        except ProtectedError:
+            messages.error(
+                request,
+                "No se puede eliminar esta localización porque tiene registros de stock asociados."
+            )
+        else:
+            messages.success(
+                request,
+                "La localización se ha eliminado correctamente."
+            )
+            return redirect("location_list")
+
+    return render(
+        request,
+        "management/locations/location_confirm_delete.html",
+        {"location": location, "form": form}
+    )
+
+@login_required(login_url="login")
+@permission_required("web.view_stock", raise_exception=True)
+def stock_list(request):
+    stocks = Stock.objects.select_related(
+        "product",
+        "location",
+    ).order_by(
+        "product__code",
+        "location__code",
+    )
+
+    return render(
+        request,
+        "management/stock/stock_list.html",
+        {"stocks": stocks},
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.add_stock", raise_exception=True)
+def stock_create(request):
+    form = StockForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(
+            request,
+            "El registro de stock se ha creado correctamente.",
+        )
+        return redirect("stock_list")
+
+    return render(
+        request,
+        "management/stock/stock_form.html",
+        {"form": form, "is_create": True},
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.change_stock", raise_exception=True)
+def stock_update(request, pk):
+    stock = get_object_or_404(Stock, pk=pk)
+    form = StockForm(request.POST or None, instance=stock)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(
+            request,
+            "Los cambios se han guardado correctamente.",
+        )
+        return redirect("stock_list")
+
+    return render(
+        request,
+        "management/stock/stock_form.html",
+        {"form": form, "is_create": False},
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.delete_stock", raise_exception=True)
+@require_http_methods(["GET", "POST"])
+def stock_delete(request, pk):
+    stock = get_object_or_404(Stock, pk=pk)
+
+    form = StockDeleteForm(
+        request.POST if request.method == "POST" else None,
+        stock=stock,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        stock.delete()
+        messages.success(
+            request,
+            "El registro de stock se ha eliminado correctamente.",
+        )
+        return redirect("stock_list")
+
+    return render(
+        request,
+        "management/stock/stock_confirm_delete.html",
+        {"stock": stock, "form": form},
     )

@@ -1,0 +1,108 @@
+{% extends "management/base_management.html" %}
+
+{% block management_title %}
+    {% if is_create %}
+        GestInvent | Añadir proveedor
+    {% else %}
+        GestInvent | Editar proveedor
+    {% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'provider_list' %}">Proveedores</a>
+    <span aria-hidden="true">/</span>
+    {% if is_create %}
+        Añadir proveedor
+    {% else %}
+        Editar proveedor
+    {% endif %}
+{% endblock %}
+
+{% block management_content %}
+
+<section class="provider-form">
+
+    <header class="provider-form__header">
+
+        <div class="provider-form__heading">
+            <h1 class="provider-form__title">
+                {% if is_create %}
+                    Añadir proveedor
+                {% else %}
+                    Editar proveedor
+                {% endif %}
+            </h1>
+
+            <p class="provider-form__description">
+                {% if is_create %}
+                    Introduce la información del nuevo proveedor.
+                {% else %}
+                    Modifica la información del proveedor seleccionado.
+                {% endif %}
+            </p>
+        </div>
+
+    </header>
+
+    <form method="post" class="provider-form__form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="provider-form__errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="provider-form__card">
+
+            <div class="provider-form__section">
+
+                <h2 class="provider-form__section-title">
+                    Información del proveedor
+                </h2>
+
+                <div class="provider-form__grid">
+
+                    <div class="form-field">
+                        <label for="{{ form.code_factusol.id_for_label }}">
+                            Código de Factusol
+                        </label>
+                        {{ form.code_factusol }}
+                        {{ form.code_factusol.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.name.id_for_label }}">
+                            Nombre <span>*</span>
+                        </label>
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="provider-form__actions">
+
+                <a href="{% url 'provider_list' %}" class="provider-form__cancel">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="provider-form__submit">
+                    {% if is_create %}
+                        Guardar proveedor
+                    {% else %}
+                        Guardar cambios
+                    {% endif %}
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

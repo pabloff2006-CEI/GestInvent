@@ -42,6 +42,10 @@ urlpatterns = [
 
     path("dashboard/", views.dashboard, name="dashboard"),
 
+    ################################
+    #          PRODUCTOS           #
+    ################################
+
     path("productos/", views.product_list, name="product_list"),
 
     path("productos/nuevo/", views.product_create, name="product_create"),
@@ -57,5 +61,48 @@ urlpatterns = [
     views.product_delete,
     name="product_delete",
     ),
+
+    #################################
+    #          PROVEEDORES          #
+    #################################
+
+    path("proveedores/", views.provider_list, name="provider_list"),
+    path("proveedores/nuevo/", views.provider_create, name="provider_create"),
+    path(
+        "proveedores/<uuid:pk>/editar/",
+        views.provider_update,
+        name="provider_update",
+    ),
+    path(
+        "proveedores/<uuid:pk>/eliminar/",
+        views.provider_delete,
+        name="provider_delete",
+    ),
+
+    #####################################
+    #          LOCALIZACIONES           #
+    #####################################
+
+    path("localizaciones/", views.location_list, name="location_list"),
+    path("localizaciones/nueva/", views.location_create, name="location_create"),
+    path(
+        "localizaciones/<uuid:pk>/editar/",
+        views.location_update,
+        name="location_update",
+    ),
+    path(
+        "localizaciones/<uuid:pk>/eliminar/",
+        views.location_delete,
+        name="location_delete",
+    ),
+
+    ############################
+    #          STOCK           #
+    ############################
+
+    path("stock/", views.stock_list, name="stock_list"),
+    path("stock/nuevo/", views.stock_create, name="stock_create"),
+    path("stock/<uuid:pk>/editar/", views.stock_update, name="stock_update"),
+    path("stock/<uuid:pk>/eliminar/", views.stock_delete, name="stock_delete"),
 
 ]

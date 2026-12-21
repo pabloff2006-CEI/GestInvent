@@ -69,6 +69,9 @@ DJANGO_ICONS = {
         "delete": {
             "name": "fa-solid fa-trash-can",
         },
+        "alert": {
+            "name": "fa-solid fa-triangle-exclamation",
+        },
     },
 }
 
@@ -110,7 +113,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("POSTGRES_DB", "gestinvent"),
         "USER": os.environ.get("POSTGRES_USER", "gestinvent_user"),
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
+        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "gestinvent_local_password"),
         "HOST": os.environ.get("DB_HOST", "localhost"),
         "PORT": os.environ.get("DB_PORT", "5432"),
     }

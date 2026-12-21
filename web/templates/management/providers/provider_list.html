@@ -1,0 +1,129 @@
+{% extends "management/base_management.html" %}
+
+{% load icons %}
+
+{% block management_title %}Proveedores | GestInvent{% endblock %}
+{% block breadcrumb %}Proveedores{% endblock %}
+
+{% block management_content %}
+
+<section class="providers">
+
+    <header class="providers__header">
+
+        <div class="providers__heading">
+            <h1 class="providers__title">Proveedores</h1>
+            <p class="providers__description">
+                Consulta y administra los proveedores registrados en GestInvent.
+            </p>
+        </div>
+
+        <div class="providers__header-actions">
+
+            <div class="providers__summary">
+                <span class="providers__summary-label">Proveedores registrados</span>
+                <span class="providers__summary-value">{{ providers.count }}</span>
+            </div>
+
+            {% if perms.web.add_provider %}
+                <a
+                    href="{% url 'provider_create' %}"
+                    class="providers__create-button"
+                    aria-label="Añadir proveedor"
+                    title="Añadir proveedor"
+                >
+                    +
+                </a>
+            {% endif %}
+
+        </div>
+
+    </header>
+
+    <div class="providers__card">
+
+        <div class="providers__card-header">
+            <div>
+                <h2 class="providers__card-title">Listado de proveedores</h2>
+                <p class="providers__card-description">
+                    Información general de los proveedores registrados.
+                </p>
+            </div>
+        </div>
+
+        {% if providers %}
+
+            <div class="providers__table-container">
+
+                <table class="providers__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Código Factusol</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for provider in providers %}
+                            <tr>
+                                <td>
+                                    {% if provider.code_factusol %}
+                                        {{ provider.code_factusol }}
+                                    {% else %}
+                                        <span class="providers__undefined">No definido</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ provider.name }}</td>
+
+                                <td>
+                                    <div class="providers__actions">
+
+                                        {% if perms.web.change_provider %}
+                                            <a
+                                                href="{% url 'provider_update' provider.pk %}"
+                                                class="providers__action"
+                                                aria-label="Editar {{ provider.name }}"
+                                                title="Editar proveedor"
+                                            >
+                                                {% icon 'edit' %}
+                                            </a>
+                                        {% endif %}
+
+                                        {% if perms.web.delete_provider %}
+                                            <a
+                                                href="{% url 'provider_delete' provider.pk %}"
+                                                class="providers__action providers__action--delete"
+                                                aria-label="Eliminar {{ provider.name }}"
+                                                title="Eliminar proveedor"
+                                            >
+                                                {% icon 'delete' %}
+                                            </a>
+                                        {% endif %}
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="providers__empty">
+                <h2 class="providers__empty-title">Todavía no hay proveedores</h2>
+                <p class="providers__empty-description">
+                    Los proveedores que registres aparecerán aquí con su información.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

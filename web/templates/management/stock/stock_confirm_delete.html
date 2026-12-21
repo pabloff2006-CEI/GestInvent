@@ -1,0 +1,88 @@
+
+{% extends "management/base_management.html" %}
+
+{% block management_title %}
+    GestInvent | Eliminar registro de stock
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'stock_list' %}">Stock</a>
+    <span aria-hidden="true">/</span>
+    Eliminar registro
+{% endblock %}
+
+{% block management_content %}
+<section class="stock-delete">
+    <header class="stock-delete__header">
+        <div class="stock-delete__heading">
+            <h1 class="stock-delete__title">Eliminar registro de stock</h1>
+            <p class="stock-delete__description">
+                Comprueba la información antes de confirmar la eliminación.
+            </p>
+        </div>
+    </header>
+
+    <div class="stock-delete__card">
+        <div class="stock-delete__notice">
+            <h2 class="stock-delete__notice-title">Confirmación de eliminación</h2>
+            <p class="stock-delete__notice-description">
+                Esta acción eliminará el registro de existencias seleccionado.
+            </p>
+        </div>
+
+        <div class="stock-delete__details">
+            <div class="stock-delete__detail">
+                <span class="stock-delete__label">Producto</span>
+                <span class="stock-delete__value">
+                    {{ stock.product.code }} - {{ stock.product.description }}
+                </span>
+            </div>
+
+            <div class="stock-delete__detail">
+                <span class="stock-delete__label">Localización</span>
+                <span class="stock-delete__value">
+                    {{ stock.location.code }} - {{ stock.location.description }}
+                </span>
+            </div>
+
+            <div class="stock-delete__detail">
+                <span class="stock-delete__label">Cantidad</span>
+                <span class="stock-delete__value">{{ stock.quantity }}</span>
+            </div>
+
+            <div class="stock-delete__detail">
+                <span class="stock-delete__label">Stock mínimo</span>
+                <span class="stock-delete__value">{{ stock.minimum_quantity }}</span>
+            </div>
+
+            <div class="stock-delete__detail">
+                <span class="stock-delete__label">Último recuento</span>
+                <span class="stock-delete__value">
+                    {% if stock.date_last_count %}
+                        {{ stock.date_last_count|date:"d/m/Y" }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <form method="post" class="stock-delete__form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-field">
+                <label for="{{ form.confirmation.id_for_label }}">
+                    Escribe el código del producto y el de la localización para confirmar.
+                </label>
+                {{ form.confirmation }}
+                {{ form.confirmation.errors }}
+            </div>
+
+            <div class="stock-delete__actions">
+                <a href="{% url 'stock_list' %}" class="stock-delete__cancel">Cancelar</a>
+                <button type="submit" class="stock-delete__submit">Eliminar registro</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
