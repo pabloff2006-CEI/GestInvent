@@ -25,9 +25,15 @@
             </p>
 
             <div class="hero-actions">
-                <a href="{% url 'login' %}" class="button button-primary">
-                    Acceder a GestInvent
-                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="button button-primary">
+                        Acceder a GestInvent
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="button button-primary">
+                        Acceder a GestInvent
+                    </a>
+                {% endif %}
             </div>
 
             <p class="hero-note">
@@ -133,9 +139,15 @@
             <h2>Empieza a trabajar con GestInvent.</h2>
         </div>
 
-        <a href="{% url 'login' %}" class="button button-primary">
-            Iniciar sesión
-        </a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="button button-primary">
+                Iniciar sesión
+            </a>
+        {% else %}
+            <a href="{% url 'login' %}" class="button button-primary">
+                Iniciar sesión
+            </a>
+        {% endif %}
     </div>
 </section>
 
