@@ -1,8 +1,16 @@
 from decimal import Decimal, ROUND_HALF_UP
 
 from django import forms
+from django.forms import BaseInlineFormSet, inlineformset_factory
 
-from .models import Product, Provider, Location, Stock
+from .models import (
+    Product,
+    Provider,
+    Location,
+    Stock,
+    Movement,
+    MovementLine,
+)
 
 
 class ProductForm(forms.ModelForm):
@@ -387,3 +395,156 @@ class StockDeleteForm(forms.Form):
             )
 
         return confirmation
+
+
+
+class MovementForm(forms.ModelForm):
+
+    class Meta:
+        model = Movement
+        fields = [
+            "movement_type",
+            "notes",
+        ]
+        labels = {
+            "movement_type": "Tipo de movimiento",
+            "notes": "Observaciones",
+        }
+        widgets = {
+            "movement_type": forms.Select(attrs={
+                "class": "form-field__select",
+            }),
+            "notes": forms.Textarea(attrs={
+                "class": "form-field__input",
+                "rows": 3,
+                "placeholder": "Observaciones (opcional)",
+            }),
+        }
+
+
+class MovementLineForm(forms.ModelForm):
+
+    class Meta:
+        model = MovementLine
+        fields = [
+            "product",
+            "quantity",
+            "origin",
+            "destination",
+            "location",
+            "adjustment_direction",
+        ]
+        labels = {
+            "product": "Producto",
+            "quantity": "Cantidad",
+            "origin": "Localización de origen",
+            "destination": "Localización de destino",
+            "location": "Localización",
+            "adjustment_direction": "Dirección del ajuste",
+        }
+        widgets = {
+            "product": forms.Select(attrs={
+                "class": "form-field__select",
+            }),
+            "quantity": forms.NumberInput(attrs={
+                "class": "form-field__input",
+                "min": "1",
+                "step": "1",
+                "placeholder": "Cantidad",
+            }),
+            "origin": forms.Select(attrs={
+                "class": "form-field__select",
+            }),
+            "destination": forms.Select(attrs={
+                "class": "form-field__select",
+            }),
+            "location": forms.Select(attrs={
+                "class": "form-field__select",
+            }),
+            "adjustment_direction": forms.Select(attrs={
+                "class": "form-field__select",
+            }),
+        }
+
+    def __init__(self, *args, movement_type=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["product"].queryset = Product.objects.order_by("code")
+
+        locations = (
+            Location.objects
+            .filter(children__isnull=True)
+            .order_by("code")
+        )
+
+        self.fields["origin"].queryset = locations
+        self.fields["destination"].queryset = locations
+        self.fields["location"].queryset = locations
+
+        if movement_type == Movement.Type.ENTRY:
+            self.fields.pop("origin")
+            self.fields.pop("location")
+            self.fields.pop("adjustment_direction")
+
+            self.fields["destination"].required = True
+
+        elif movement_type == Movement.Type.EXIT:
+            self.fields.pop("destination")
+            self.fields.pop("location")
+            self.fields.pop("adjustment_direction")
+
+            self.fields["origin"].required = True
+
+        elif movement_type == Movement.Type.TRANSFER:
+            self.fields.pop("location")
+            self.fields.pop("adjustment_direction")
+
+            self.fields["origin"].required = True
+            self.fields["destination"].required = True
+
+        elif movement_type == Movement.Type.ADJUSTMENT:
+            self.fields.pop("origin")
+            self.fields.pop("destination")
+
+            self.fields["location"].required = True
+            self.fields["adjustment_direction"].required = True
+
+        else:
+            for field in ("origin", "destination", "location"):
+                self.fields[field].required = False
+
+            self.fields["adjustment_direction"].required = False
+
+
+class MovementLineFormSet(BaseInlineFormSet):
+
+    def get_form_kwargs(self, index):
+        kwargs = super().get_form_kwargs(index)
+
+        kwargs["movement_type"] = self.instance.movement_type
+
+        return kwargs
+
+    def clean(self):
+        super().clean()
+
+        if any(self.errors):
+            return
+
+        if not any(
+            form.cleaned_data.get("product")
+            for form in self.forms
+            if form.cleaned_data and not self._should_delete_form(form)
+        ):
+            raise forms.ValidationError(
+                "El movimiento debe contener al menos un producto."
+            )
+
+MovementLineFormSet = inlineformset_factory(
+    Movement,
+    MovementLine,
+    form=MovementLineForm,
+    formset=MovementLineFormSet,
+    extra=1,
+    can_delete=True,
+)

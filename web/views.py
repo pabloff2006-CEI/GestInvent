@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 from django.db.models.deletion import ProtectedError
 from django.views.decorators.http import require_http_methods
+from django.core.exceptions import ValidationError
 
 from .forms import (
     ProductForm,
@@ -14,10 +15,12 @@ from .forms import (
     LocationDeleteForm,
     StockForm,
     StockDeleteForm,
+    MovementForm,
+    MovementLineFormSet,
 )
 
 from .models import Product, Provider, Location, Stock
-
+from .services import register_movement
 
 def landing(request):
     return render(request, "landing/landing.html")
@@ -367,4 +370,55 @@ def stock_delete(request, pk):
         request,
         "management/stock/stock_confirm_delete.html",
         {"stock": stock, "form": form},
+    )
+
+@login_required(login_url="login")
+@permission_required("web.add_movement", raise_exception=True)
+@require_http_methods(["GET", "POST"])
+def movement_create(request):
+
+    movement_form = MovementForm(
+        request.POST or None
+    )
+
+    if request.method == "POST":
+        movement_valid = movement_form.is_valid()
+
+        formset = MovementLineFormSet(
+            request.POST,
+            instance=movement_form.instance,
+        )
+
+        if movement_valid and formset.is_valid():
+            movement = movement_form.save(commit=False)
+            movement.created_by = request.user
+
+            lines = formset.save(commit=False)
+
+            try:
+                register_movement(
+                    movement=movement,
+                    lines=lines,
+                )
+            except ValidationError as error:
+                movement_form.add_error(None, error)
+            else:
+                messages.success(
+                    request,
+                    "El movimiento se ha registrado correctamente.",
+                )
+                return redirect("movement_create")
+
+    else:
+        formset = MovementLineFormSet(
+            instance=movement_form.instance,
+        )
+
+    return render(
+        request,
+        "management/warehouse/movement_form.html",
+        {
+            "form": movement_form,
+            "formset": formset,
+        },
     )

@@ -1,0 +1,273 @@
+
+{% extends "management/base_management.html" %}
+{% load static %}
+
+{% block management_title %}
+    GestInvent | Registrar movimiento
+{% endblock %}
+
+{% block breadcrumb %}
+    Almacén
+    <span aria-hidden="true">/</span>
+    Registrar movimiento
+{% endblock %}
+
+{% block management_content %}
+
+<section class="movement-form">
+
+    <header class="movement-form__header">
+        <div class="movement-form__heading">
+            <h1 class="movement-form__title">
+                Registrar movimiento
+            </h1>
+
+            <p class="movement-form__description">
+                Registra entradas, salidas, traslados o ajustes de existencias.
+            </p>
+        </div>
+    </header>
+
+    <form method="post" class="movement-form__form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="movement-form__errors" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="movement-form__card">
+
+            <section class="movement-form__section">
+                <h2 class="movement-form__section-title">
+                    Información del movimiento
+                </h2>
+
+                <div class="movement-form__grid">
+
+                    <div class="form-field">
+                        <label for="{{ form.movement_type.id_for_label }}">
+                            Tipo de movimiento <span>*</span>
+                        </label>
+                        {{ form.movement_type }}
+                        {{ form.movement_type.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.notes.id_for_label }}">
+                            Observaciones
+                        </label>
+                        {{ form.notes }}
+                        {{ form.notes.errors }}
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="movement-form__section">
+                <h2 class="movement-form__section-title">
+                    Productos
+                </h2>
+
+                <p class="movement-form__section-description">
+                    Añade todos los productos incluidos en esta operación.
+                </p>
+
+                {{ formset.management_form }}
+
+                {% if formset.non_form_errors %}
+                    <div class="movement-form__errors" role="alert">
+                        {{ formset.non_form_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="movement-form__lines">
+
+                    {% for line_form in formset %}
+
+                        <div class="movement-form__line" data-movement-line>
+
+                            {% for hidden in line_form.hidden_fields %}
+                                {{ hidden }}
+                            {% endfor %}
+
+                            {% if line_form.non_field_errors %}
+                                <div class="movement-form__errors" role="alert">
+                                    {{ line_form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="movement-form__grid">
+
+                                <div class="form-field">
+                                    <label for="{{ line_form.product.id_for_label }}">
+                                        Producto <span>*</span>
+                                    </label>
+                                    {{ line_form.product }}
+                                    {{ line_form.product.errors }}
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="{{ line_form.quantity.id_for_label }}">
+                                        Cantidad <span>*</span>
+                                    </label>
+                                    {{ line_form.quantity }}
+                                    {{ line_form.quantity.errors }}
+                                </div>
+
+                                {% if line_form.origin %}
+                                    <div class="form-field" data-movement-field="origin">
+                                        <label for="{{ line_form.origin.id_for_label }}">
+                                            Localización de origen
+                                        </label>
+                                        {{ line_form.origin }}
+                                        {{ line_form.origin.errors }}
+                                    </div>
+                                {% endif %}
+
+                                {% if line_form.destination %}
+                                    <div class="form-field" data-movement-field="destination">
+                                        <label for="{{ line_form.destination.id_for_label }}">
+                                            Localización de destino
+                                        </label>
+                                        {{ line_form.destination }}
+                                        {{ line_form.destination.errors }}
+                                    </div>
+                                {% endif %}
+
+                                {% if line_form.location %}
+                                    <div class="form-field" data-movement-field="location">
+                                        <label for="{{ line_form.location.id_for_label }}">
+                                            Localización
+                                        </label>
+                                        {{ line_form.location }}
+                                        {{ line_form.location.errors }}
+                                    </div>
+                                {% endif %}
+
+                                {% if line_form.adjustment_direction %}
+                                    <div class="form-field" data-movement-field="adjustment_direction">
+                                        <label for="{{ line_form.adjustment_direction.id_for_label }}">
+                                            Dirección del ajuste
+                                        </label>
+                                        {{ line_form.adjustment_direction }}
+                                        {{ line_form.adjustment_direction.errors }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="movement-form__line-actions">
+                                {{ line_form.DELETE }}
+
+                                <button type="button" class="movement-form__remove-line">
+                                    Eliminar producto
+                                </button>
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <button type="button" class="movement-form__add-line">
+                    Añadir producto
+                </button>
+
+                <template id="movement-empty-form">
+
+                    <div class="movement-form__line" data-movement-line>
+
+                        {% for hidden in formset.empty_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        <div class="movement-form__grid">
+
+                            <div class="form-field">
+                                <label for="{{ formset.empty_form.product.id_for_label }}">
+                                    Producto <span>*</span>
+                                </label>
+                                {{ formset.empty_form.product }}
+                            </div>
+
+                            <div class="form-field">
+                                <label for="{{ formset.empty_form.quantity.id_for_label }}">
+                                    Cantidad <span>*</span>
+                                </label>
+                                {{ formset.empty_form.quantity }}
+                            </div>
+
+                            {% if formset.empty_form.origin %}
+                                <div class="form-field" data-movement-field="origin">
+                                    <label for="{{ formset.empty_form.origin.id_for_label }}">
+                                        Localización de origen
+                                    </label>
+                                    {{ formset.empty_form.origin }}
+                                </div>
+                            {% endif %}
+
+                            {% if formset.empty_form.destination %}
+                                <div class="form-field" data-movement-field="destination">
+                                    <label for="{{ formset.empty_form.destination.id_for_label }}">
+                                        Localización de destino
+                                    </label>
+                                    {{ formset.empty_form.destination }}
+                                </div>
+                            {% endif %}
+
+                            {% if formset.empty_form.location %}
+                                <div class="form-field" data-movement-field="location">
+                                    <label for="{{ formset.empty_form.location.id_for_label }}">
+                                        Localización
+                                    </label>
+                                    {{ formset.empty_form.location }}
+                                </div>
+                            {% endif %}
+
+                            {% if formset.empty_form.adjustment_direction %}
+                                <div class="form-field" data-movement-field="adjustment_direction">
+                                    <label for="{{ formset.empty_form.adjustment_direction.id_for_label }}">
+                                        Dirección del ajuste
+                                    </label>
+                                    {{ formset.empty_form.adjustment_direction }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="movement-form__line-actions">
+                            {{ formset.empty_form.DELETE }}
+
+                            <button type="button" class="movement-form__remove-line">
+                                Eliminar producto
+                            </button>
+                        </div>
+
+                    </div>
+
+                </template>
+
+            </section>
+
+            <div class="movement-form__actions">
+                <a href="{% url 'dashboard' %}" class="movement-form__cancel">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="movement-form__submit">
+                    Registrar movimiento
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+</section>
+
+<script src="{% static 'js/movement-form.js' %}" defer></script>
+
+{% endblock %}

@@ -1,0 +1,123 @@
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils import timezone
+
+from .models import Movement, MovementLine, Stock
+
+
+@transaction.atomic
+def register_movement(*, movement, lines):
+    """
+    Registra un movimiento y actualiza las existencias
+    dentro de una única transacción.
+    """
+
+    if not movement._state.adding:
+        raise ValidationError(
+            "Este movimiento ya está registrado."
+        )
+
+    lines = list(lines)
+
+    if not lines:
+        raise ValidationError(
+            "El movimiento debe contener al menos un producto."
+        )
+
+    movement.full_clean()
+    movement.save()
+
+    incoming = {}
+    outgoing = {}
+    adjusted_locations = set()
+
+    for line in lines:
+        if not line._state.adding:
+            raise ValidationError(
+                "No se pueden reutilizar líneas de movimientos anteriores."
+            )
+
+        line.movement = movement
+        line.full_clean()
+        line.save()
+
+        if movement.movement_type == Movement.Type.ENTRY:
+            key = (line.product_id, line.destination_id)
+            incoming[key] = incoming.get(key, 0) + line.quantity
+
+        elif movement.movement_type == Movement.Type.EXIT:
+            key = (line.product_id, line.origin_id)
+            outgoing[key] = outgoing.get(key, 0) + line.quantity
+
+        elif movement.movement_type == Movement.Type.TRANSFER:
+            origin_key = (line.product_id, line.origin_id)
+            destination_key = (line.product_id, line.destination_id)
+
+            outgoing[origin_key] = (
+                outgoing.get(origin_key, 0) + line.quantity
+            )
+
+            incoming[destination_key] = (
+                incoming.get(destination_key, 0) + line.quantity
+            )
+
+        elif movement.movement_type == Movement.Type.ADJUSTMENT:
+            key = (line.product_id, line.location_id)
+
+            if line.adjustment_direction == MovementLine.AdjustmentDirection.INCREASE:
+                incoming[key] = incoming.get(key, 0) + line.quantity
+            else:
+                outgoing[key] = outgoing.get(key, 0) + line.quantity
+
+            adjusted_locations.add(key)
+
+    affected_keys = set(incoming) | set(outgoing)
+
+    ordered_keys = sorted(
+        affected_keys,
+        key=lambda item: (str(item[0]), str(item[1]))
+    )
+
+    for product_id, location_id in ordered_keys:
+        key = (product_id, location_id)
+
+        if incoming.get(key, 0) > 0:
+            Stock.objects.get_or_create(
+                product_id=product_id,
+                location_id=location_id
+            )
+
+    for product_id, location_id in ordered_keys:
+        key = (product_id, location_id)
+
+        try:
+            stock = Stock.objects.select_for_update().get(
+                product_id=product_id,
+                location_id=location_id
+            )
+        except Stock.DoesNotExist:
+            raise ValidationError(
+                "No existen existencias suficientes para realizar la operación."
+            )
+
+        quantity_out = outgoing.get(key, 0)
+        quantity_in = incoming.get(key, 0)
+
+        if stock.quantity < quantity_out:
+            raise ValidationError(
+                f"No hay existencias suficientes de "
+                f"{stock.product.code} en {stock.location.code}."
+            )
+
+        stock.quantity += quantity_in - quantity_out
+
+        update_fields = ["quantity"]
+
+        if key in adjusted_locations:
+            stock.date_last_count = timezone.localdate()
+            update_fields.append("date_last_count")
+
+        stock.save(update_fields=update_fields)
+
+    return movement

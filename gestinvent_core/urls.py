@@ -106,4 +106,13 @@ urlpatterns = [
     path("stock/<uuid:pk>/editar/", views.stock_update, name="stock_update"),
     path("stock/<uuid:pk>/eliminar/", views.stock_delete, name="stock_delete"),
 
+    ################################
+    #         MOVIMIENTOS          #
+    ################################
+
+    path(
+        "almacen/movimientos/nuevo/",
+        views.movement_create,
+        name="movement_create",
+    ),
 ]
