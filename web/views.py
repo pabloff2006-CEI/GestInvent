@@ -2,9 +2,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
 from django.views.decorators.http import require_http_methods
-from django.core.exceptions import ValidationError
 
 from .forms import (
     ProductForm,
@@ -19,8 +19,16 @@ from .forms import (
     MovementLineFormSet,
 )
 
-from .models import Product, Provider, Location, Stock
+from .models import (
+    Product,
+    Provider,
+    Location,
+    Stock,
+    Movement,
+)
+
 from .services import register_movement
+
 
 def landing(request):
     return render(request, "landing/landing.html")
@@ -288,6 +296,7 @@ def location_delete(request, pk):
         {"location": location, "form": form}
     )
 
+
 @login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def stock_list(request):
@@ -372,13 +381,42 @@ def stock_delete(request, pk):
         {"stock": stock, "form": form},
     )
 
+
+def get_stock_availability():
+    """
+    Devuelve las localizaciones que tienen existencias
+    para cada producto.
+
+    Los UUID se convierten a texto para que json_script
+    pueda serializar el diccionario.
+    """
+
+    availability = {}
+
+    stock_entries = Stock.objects.filter(
+        quantity__gt=0,
+    ).values_list(
+        "product_id",
+        "location_id",
+    )
+
+    for product_id, location_id in stock_entries:
+        product_key = str(product_id)
+
+        availability.setdefault(product_key, []).append(
+            str(location_id)
+        )
+
+    return availability
+
+
 @login_required(login_url="login")
 @permission_required("web.add_movement", raise_exception=True)
 @require_http_methods(["GET", "POST"])
 def movement_create(request):
 
     movement_form = MovementForm(
-        request.POST or None
+        request.POST if request.method == "POST" else None
     )
 
     if request.method == "POST":
@@ -400,8 +438,21 @@ def movement_create(request):
                     movement=movement,
                     lines=lines,
                 )
+
             except ValidationError as error:
                 movement_form.add_error(None, error)
+
+                # El servicio puede haber asignado identificadores
+                # a los objetos antes de que la transacción se revierta.
+                # Se reconstruye el formset con una instancia nueva
+                # para que el formulario siga siendo de creación.
+                movement_form.instance = Movement()
+
+                formset = MovementLineFormSet(
+                    request.POST,
+                    instance=movement_form.instance,
+                )
+
             else:
                 messages.success(
                     request,
@@ -420,5 +471,6 @@ def movement_create(request):
         {
             "form": movement_form,
             "formset": formset,
+            "stock_availability": get_stock_availability(),
         },
     )

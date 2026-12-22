@@ -1,3 +1,4 @@
+
 from decimal import Decimal, ROUND_HALF_UP
 
 from django import forms
@@ -127,22 +128,20 @@ class ProductForm(forms.ModelForm):
 
 
 class ProductDeleteForm(forms.Form):
+
     confirmation = forms.CharField(
         label="Descripción del producto",
-        widget=forms.TextInput(
-            attrs={
-                "class": "form-field__input",
-                "placeholder": "Escribe la descripción del producto",
-                "autocomplete": "off",
-                "spellcheck": "false",
-            }
-        ),
+        widget=forms.TextInput(attrs={
+            "class": "form-field__input",
+            "placeholder": "Escribe la descripción del producto",
+            "autocomplete": "off",
+            "spellcheck": "false",
+        }),
     )
 
     def __init__(self, *args, product, **kwargs):
         self.product = product
         super().__init__(*args, **kwargs)
-
 
     def clean_confirmation(self):
         confirmation = self.cleaned_data["confirmation"].strip()
@@ -156,6 +155,7 @@ class ProductDeleteForm(forms.Form):
 
 
 class ProviderForm(forms.ModelForm):
+
     class Meta:
         model = Provider
         fields = [
@@ -167,31 +167,27 @@ class ProviderForm(forms.ModelForm):
             "name": "Nombre",
         }
         widgets = {
-            "code_factusol": forms.TextInput(
-                attrs={
-                    "class": "form-field__input",
-                    "placeholder": "Código de Factusol",
-                }
-            ),
-            "name": forms.TextInput(
-                attrs={
-                    "class": "form-field__input",
-                    "placeholder": "Nombre del proveedor",
-                }
-            ),
+            "code_factusol": forms.TextInput(attrs={
+                "class": "form-field__input",
+                "placeholder": "Código de Factusol",
+            }),
+            "name": forms.TextInput(attrs={
+                "class": "form-field__input",
+                "placeholder": "Nombre del proveedor",
+            }),
         }
 
+
 class ProviderDeleteForm(forms.Form):
+
     confirmation = forms.CharField(
         label="Nombre del proveedor",
-        widget=forms.TextInput(
-            attrs={
-                "class": "form-field__input",
-                "placeholder": "Escribe el nombre del proveedor",
-                "autocomplete": "off",
-                "spellcheck": "false",
-            }
-        ),
+        widget=forms.TextInput(attrs={
+            "class": "form-field__input",
+            "placeholder": "Escribe el nombre del proveedor",
+            "autocomplete": "off",
+            "spellcheck": "false",
+        }),
     )
 
     def __init__(self, *args, provider, **kwargs):
@@ -254,11 +250,14 @@ class LocationForm(forms.ModelForm):
                 pending_ids = list(new_ids)
 
             self.fields["parent"].queryset = (
-                self.fields["parent"].queryset.exclude(pk__in=excluded_ids)
+                self.fields["parent"].queryset.exclude(
+                    pk__in=excluded_ids
+                )
             )
 
 
 class LocationDeleteForm(forms.Form):
+
     confirmation = forms.CharField(
         label="Descripción de la localización",
         widget=forms.TextInput(attrs={
@@ -369,16 +368,15 @@ class StockForm(forms.ModelForm):
 
 
 class StockDeleteForm(forms.Form):
+
     confirmation = forms.CharField(
         label="Producto y localización",
-        widget=forms.TextInput(
-            attrs={
-                "class": "form-field__input",
-                "placeholder": "Código del producto - Código de la localización",
-                "autocomplete": "off",
-                "spellcheck": "false",
-            }
-        ),
+        widget=forms.TextInput(attrs={
+            "class": "form-field__input",
+            "placeholder": "Código del producto - Código de la localización",
+            "autocomplete": "off",
+            "spellcheck": "false",
+        }),
     )
 
     def __init__(self, *args, stock, **kwargs):
@@ -387,7 +385,10 @@ class StockDeleteForm(forms.Form):
 
     def clean_confirmation(self):
         confirmation = self.cleaned_data["confirmation"].strip()
-        expected = f"{self.stock.product.code} - {self.stock.location.code}"
+        expected = (
+            f"{self.stock.product.code} - "
+            f"{self.stock.location.code}"
+        )
 
         if confirmation != expected:
             raise forms.ValidationError(
@@ -395,7 +396,6 @@ class StockDeleteForm(forms.Form):
             )
 
         return confirmation
-
 
 
 class MovementForm(forms.ModelForm):
@@ -423,6 +423,69 @@ class MovementForm(forms.ModelForm):
 
 
 class MovementLineForm(forms.ModelForm):
+
+    def __init__(self, *args, movement_type=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.movement_type = movement_type
+
+        self.fields["product"].queryset = Product.objects.order_by("code")
+
+        locations = (
+            Location.objects
+            .filter(children__isnull=True)
+            .select_related("parent")
+            .order_by("parent__code", "code")
+        )
+
+        for field_name in ("origin", "destination", "location"):
+            self.fields[field_name].queryset = locations
+
+            self.fields[field_name].widget.attrs.update({
+                "class": "location-picker__native",
+            })
+
+        grouped_locations = {}
+
+        for location in locations:
+            if location.parent:
+                group_label = (
+                    f"{location.parent.code} — "
+                    f"{location.parent.description}"
+                )
+            else:
+                group_label = "Ubicaciones independientes"
+
+            grouped_locations.setdefault(group_label, []).append(
+                (
+                    location.pk,
+                    f"{location.code} — {location.description}",
+                )
+            )
+
+        choices = [("", "Selecciona una localización")]
+
+        choices.extend(
+            (group_label, options)
+            for group_label, options in grouped_locations.items()
+        )
+
+        for field_name in ("origin", "destination", "location"):
+            self.fields[field_name].choices = choices
+
+        if movement_type == Movement.Type.ENTRY:
+            self.fields["destination"].required = True
+
+        elif movement_type == Movement.Type.EXIT:
+            self.fields["origin"].required = True
+
+        elif movement_type == Movement.Type.TRANSFER:
+            self.fields["origin"].required = True
+            self.fields["destination"].required = True
+
+        elif movement_type == Movement.Type.ADJUSTMENT:
+            self.fields["location"].required = True
+            self.fields["adjustment_direction"].required = True
 
     class Meta:
         model = MovementLine
@@ -452,77 +515,45 @@ class MovementLineForm(forms.ModelForm):
                 "step": "1",
                 "placeholder": "Cantidad",
             }),
-            "origin": forms.Select(attrs={
-                "class": "form-field__select",
-            }),
-            "destination": forms.Select(attrs={
-                "class": "form-field__select",
-            }),
-            "location": forms.Select(attrs={
-                "class": "form-field__select",
-            }),
+            "origin": forms.Select(),
+            "destination": forms.Select(),
+            "location": forms.Select(),
             "adjustment_direction": forms.Select(attrs={
                 "class": "form-field__select",
             }),
         }
 
-    def __init__(self, *args, movement_type=None, **kwargs):
-        super().__init__(*args, **kwargs)
+    def clean_origin(self):
+        origin = self.cleaned_data.get("origin")
+        product = self.cleaned_data.get("product")
 
-        self.fields["product"].queryset = Product.objects.order_by("code")
+        if (
+            origin
+            and product
+            and self.movement_type in (
+                Movement.Type.EXIT,
+                Movement.Type.TRANSFER,
+            )
+        ):
+            has_stock = Stock.objects.filter(
+                product=product,
+                location=origin,
+                quantity__gt=0,
+            ).exists()
 
-        locations = (
-            Location.objects
-            .filter(children__isnull=True)
-            .order_by("code")
-        )
+            if not has_stock:
+                raise forms.ValidationError(
+                    "Este producto no tiene existencias en la localización seleccionada."
+                )
 
-        self.fields["origin"].queryset = locations
-        self.fields["destination"].queryset = locations
-        self.fields["location"].queryset = locations
-
-        if movement_type == Movement.Type.ENTRY:
-            self.fields.pop("origin")
-            self.fields.pop("location")
-            self.fields.pop("adjustment_direction")
-
-            self.fields["destination"].required = True
-
-        elif movement_type == Movement.Type.EXIT:
-            self.fields.pop("destination")
-            self.fields.pop("location")
-            self.fields.pop("adjustment_direction")
-
-            self.fields["origin"].required = True
-
-        elif movement_type == Movement.Type.TRANSFER:
-            self.fields.pop("location")
-            self.fields.pop("adjustment_direction")
-
-            self.fields["origin"].required = True
-            self.fields["destination"].required = True
-
-        elif movement_type == Movement.Type.ADJUSTMENT:
-            self.fields.pop("origin")
-            self.fields.pop("destination")
-
-            self.fields["location"].required = True
-            self.fields["adjustment_direction"].required = True
-
-        else:
-            for field in ("origin", "destination", "location"):
-                self.fields[field].required = False
-
-            self.fields["adjustment_direction"].required = False
+        return origin
 
 
 class MovementLineFormSet(BaseInlineFormSet):
 
     def get_form_kwargs(self, index):
         kwargs = super().get_form_kwargs(index)
-
         kwargs["movement_type"] = self.instance.movement_type
-
         return kwargs
 
     def clean(self):
@@ -531,14 +562,18 @@ class MovementLineFormSet(BaseInlineFormSet):
         if any(self.errors):
             return
 
-        if not any(
+        has_product = any(
             form.cleaned_data.get("product")
             for form in self.forms
-            if form.cleaned_data and not self._should_delete_form(form)
-        ):
+            if form.cleaned_data
+            and not self._should_delete_form(form)
+        )
+
+        if not has_product:
             raise forms.ValidationError(
                 "El movimiento debe contener al menos un producto."
             )
+
 
 MovementLineFormSet = inlineformset_factory(
     Movement,
