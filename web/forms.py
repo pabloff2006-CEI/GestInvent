@@ -205,10 +205,11 @@ class LocationForm(forms.ModelForm):
 
     class Meta:
         model = Location
-        fields = ["code", "description"]
+        fields = ["code", "description", "parent"]
         labels = {
             "code": "Código",
             "description": "Descripción",
+            "parent": "Localización padre",
         }
         widgets = {
             "code": forms.TextInput(attrs={
@@ -219,7 +220,34 @@ class LocationForm(forms.ModelForm):
                 "class": "form-field__input",
                 "placeholder": "Descripción de la localización",
             }),
+            "parent": forms.Select(attrs={
+                "class": "form-field__select",
+            }),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["parent"].queryset = Location.objects.order_by("code")
+
+        if self.instance.pk:
+            excluded_ids = {self.instance.pk}
+            pending_ids = [self.instance.pk]
+
+            while pending_ids:
+                children = list(
+                    Location.objects.filter(
+                        parent_id__in=pending_ids
+                    ).values_list("pk", flat=True)
+                )
+
+                new_ids = set(children) - excluded_ids
+                excluded_ids.update(new_ids)
+                pending_ids = list(new_ids)
+
+            self.fields["parent"].queryset = (
+                self.fields["parent"].queryset.exclude(pk__in=excluded_ids)
+            )
 
 
 class LocationDeleteForm(forms.Form):
@@ -249,6 +277,7 @@ class LocationDeleteForm(forms.Form):
 
 
 class StockForm(forms.ModelForm):
+
     class Meta:
         model = Stock
         fields = [
@@ -266,8 +295,12 @@ class StockForm(forms.ModelForm):
             "date_last_count": "Fecha del último recuento",
         }
         widgets = {
-            "product": forms.Select(attrs={"class": "form-field__select"}),
-            "location": forms.Select(attrs={"class": "form-field__select"}),
+            "product": forms.Select(attrs={
+                "class": "form-field__select",
+            }),
+            "location": forms.Select(attrs={
+                "class": "form-field__select",
+            }),
             "quantity": forms.NumberInput(attrs={
                 "class": "form-field__input",
                 "placeholder": "0",
@@ -285,6 +318,46 @@ class StockForm(forms.ModelForm):
                 "type": "date",
             }),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        locations = (
+            Location.objects
+            .filter(children__isnull=True)
+            .select_related("parent")
+            .order_by("parent__code", "code")
+        )
+
+        self.fields["location"].queryset = locations
+
+        grouped_locations = {}
+
+        for location in locations:
+            if location.parent:
+                group_label = (
+                    f"{location.parent.code} — "
+                    f"{location.parent.description}"
+                )
+            else:
+                group_label = "Ubicaciones independientes"
+
+            grouped_locations.setdefault(group_label, []).append(
+                (location.pk, f"{location.code} — {location.description}")
+            )
+
+        choices = [("", "Selecciona una localización")]
+
+        choices.extend(
+            (group_label, options)
+            for group_label, options in grouped_locations.items()
+        )
+
+        self.fields["location"].choices = choices
+        self.fields["location"].widget.attrs.update({
+            "class": "location-picker__native",
+            "aria-label": "Localización",
+        })
 
 
 class StockDeleteForm(forms.Form):

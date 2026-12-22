@@ -1,4 +1,3 @@
-
 {% extends "management/base_management.html" %}
 
 {% block management_title %}
@@ -69,6 +68,14 @@
                         </label>
                         {{ form.description }}
                         {{ form.description.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.parent.id_for_label }}">
+                            Localización padre
+                        </label>
+                        {{ form.parent }}
+                        {{ form.parent.errors }}
                     </div>
 
                 </div>

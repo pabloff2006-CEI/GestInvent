@@ -209,7 +209,7 @@ def provider_delete(request, pk):
 @login_required(login_url="login")
 @permission_required("web.view_location", raise_exception=True)
 def location_list(request):
-    locations = Location.objects.order_by("code")
+    locations = Location.objects.select_related("parent").order_by("code")
 
     return render(
         request,

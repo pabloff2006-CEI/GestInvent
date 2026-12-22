@@ -61,7 +61,17 @@
                         {% for location in locations %}
                             <tr>
                                 <td>{{ location.code }}</td>
-                                <td>{{ location.description }}</td>
+                                <td>
+                                    <div class="locations__description-cell">
+                                        <span>{{ location.description }}</span>
+
+                                        {% if location.parent %}
+                                            <span class="locations__parent">
+                                                Padre: {{ location.parent.code }} — {{ location.parent.description }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </td>
                                 <td>
                                     <div class="locations__actions">
 

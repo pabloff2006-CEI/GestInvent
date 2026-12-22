@@ -1,7 +1,7 @@
 import uuid
 from decimal import Decimal
 from django.db import models
-
+from django.core.exceptions import ValidationError
 
 
 
@@ -42,8 +42,42 @@ class Location(models.Model):
         blank=True  
     )
 
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="children",
+    )
+
     def __str__(self):
         return self.description
+
+    def clean(self):
+        super().clean()
+
+        if not self.parent_id:
+            return
+
+        if self.pk and self.parent_id == self.pk:
+            raise ValidationError({
+                "parent": "Una localización no puede ser su propia ubicación padre."
+            })
+
+        ancestor = self.parent
+
+        while ancestor:
+            if self.pk and ancestor.pk == self.pk:
+                raise ValidationError({
+                    "parent": "No puedes seleccionar una localización descendiente como padre."
+                })
+
+            ancestor = ancestor.parent
+
+        if self.parent.stock_entries.exists():
+            raise ValidationError({
+                "parent": "No puedes crear subsecciones dentro de una localización que tiene existencias."
+            })
 
 
 class Product(models.Model):
@@ -130,3 +164,11 @@ class Stock(models.Model):
 
     def __str__(self):
         return f"{self.product} - {self.location}: {self.quantity}"
+
+    def clean(self):
+        super().clean()
+
+        if self.location_id and self.location.children.exists():
+            raise ValidationError({
+                "location": "No puedes asignar existencias a una localización que contiene subsecciones."
+            })

@@ -1,5 +1,5 @@
-
 {% extends "management/base_management.html" %}
+{% load static %}
 
 {% block management_title %}
     {% if is_create %}
@@ -55,8 +55,14 @@
                     </div>
 
                     <div class="form-field">
-                        <label for="{{ form.location.id_for_label }}">Localización <span>*</span></label>
-                        {{ form.location }}
+                        <label for="{{ form.location.id_for_label }}">
+                            Localización <span>*</span>
+                        </label>
+
+                        <div class="location-picker" data-location-picker>
+                            {{ form.location }}
+                        </div>
+
                         {{ form.location.errors }}
                     </div>
 
@@ -89,4 +95,6 @@
         </div>
     </form>
 </section>
+
+<script src="{% static 'js/location-picker.js' %}" defer></script>
 {% endblock %}
