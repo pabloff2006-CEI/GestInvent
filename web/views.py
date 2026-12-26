@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
 from django.views.decorators.http import require_http_methods
-from django.db.models import Sum, F
+from django.db.models import Count, F, Prefetch, Sum
 
 from .forms import (
     ProductForm,
@@ -29,6 +29,12 @@ from .models import (
 )
 
 from .services import register_movement
+
+from .exports import (
+    export_products_csv,
+    export_providers_csv,
+
+)
 
 
 def landing(request):
@@ -477,7 +483,7 @@ def movement_create(request):
     )
 
 
-@login_required
+@login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def warehouse(request):
     total_units = (
@@ -500,30 +506,53 @@ def warehouse(request):
         .count()
     )
 
+    low_stock_queryset = Stock.objects.filter(
+        minimum_quantity__gt=0,
+        quantity__lte=F("minimum_quantity"),
+    )
+
     low_stock = (
-        Stock.objects
-        .filter(
-            minimum_quantity__gt=0,
-            quantity__lte=F("minimum_quantity"),
-        )
+        low_stock_queryset
         .select_related("product", "location")
         .order_by("quantity", "product__code")[:5]
     )
 
-    low_stock_count = Stock.objects.filter(
-        minimum_quantity__gt=0,
-        quantity__lte=F("minimum_quantity"),
-    ).count()
+    low_stock_count = low_stock_queryset.count()
+
+    occupied_locations = (
+        Location.objects
+        .filter(
+            children__isnull=True,
+            stock_entries__quantity__gt=0,
+        )
+        .annotate(
+            total_units=Sum("stock_entries__quantity"),
+            product_count=Count(
+                "stock_entries__product",
+                distinct=True,
+            ),
+        )
+        .select_related("parent")
+        .prefetch_related(
+            Prefetch(
+                "stock_entries",
+                queryset=(
+                    Stock.objects
+                    .filter(quantity__gt=0)
+                    .select_related("product")
+                    .order_by("product__code")
+                ),
+                to_attr="available_stock",
+            )
+        )
+        .order_by("parent__code", "code")
+    )
 
     recent_movements = (
         Movement.objects
         .select_related("created_by")
-        .prefetch_related(
-            "lines__product",
-            "lines__origin",
-            "lines__destination",
-            "lines__location",
-        )[:8]
+        .prefetch_related("lines")
+        [:8]
     )
 
     context = {
@@ -533,6 +562,7 @@ def warehouse(request):
         "low_stock": low_stock,
         "low_stock_count": low_stock_count,
         "recent_movements": recent_movements,
+        "occupied_locations": occupied_locations,
     }
 
     return render(
@@ -540,3 +570,16 @@ def warehouse(request):
         "management/warehouse/warehouse.html",
         context,
     )
+
+
+@login_required(login_url="login")
+@permission_required("web.view_product", raise_exception=True)
+def product_export(request):
+    return export_products_csv()
+
+
+@login_required(login_url="login")
+@permission_required("web.view_provider", raise_exception=True)
+def provider_export(request):
+    return export_providers_csv()
+
