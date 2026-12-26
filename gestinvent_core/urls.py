@@ -115,4 +115,10 @@ urlpatterns = [
         views.movement_create,
         name="movement_create",
     ),
+
+    ###############################
+    #           ALMACEN           #
+    ###############################
+
+    path("almacen/", views.warehouse, name="warehouse"),
 ]

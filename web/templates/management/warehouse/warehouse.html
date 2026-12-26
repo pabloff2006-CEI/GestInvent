@@ -1,0 +1,162 @@
+
+{% extends "management/base_management.html" %}
+
+{% block management_title %}GestInvent | Almacén{% endblock %}
+
+{% block breadcrumb %}Almacén{% endblock %}
+
+{% block management_content %}
+
+<section class="warehouse">
+
+    <header class="warehouse__header">
+        <div class="warehouse__heading">
+            <h1 class="warehouse__title">Almacén</h1>
+            <p class="warehouse__description">
+                Consulta las existencias y controla las operaciones del inventario.
+            </p>
+        </div>
+
+        <a href="{% url 'movement_create' %}" class="warehouse__primary-action">
+            Registrar movimiento
+        </a>
+    </header>
+
+    <section class="warehouse__summary" aria-label="Resumen de existencias">
+
+        <article class="warehouse__metric">
+            <span class="warehouse__metric-label">Unidades disponibles</span>
+            <strong class="warehouse__metric-value">{{ total_units }}</strong>
+        </article>
+
+        <article class="warehouse__metric">
+            <span class="warehouse__metric-label">Productos con existencias</span>
+            <strong class="warehouse__metric-value">{{ product_count }}</strong>
+        </article>
+
+        <article class="warehouse__metric">
+            <span class="warehouse__metric-label">Localizaciones ocupadas</span>
+            <strong class="warehouse__metric-value">{{ location_count }}</strong>
+        </article>
+
+    </section>
+
+    <section class="warehouse__section">
+
+        <header class="warehouse__section-header">
+            <div>
+                <h2 class="warehouse__section-title">Stock bajo</h2>
+                <p class="warehouse__section-description">
+                    Productos que han alcanzado su cantidad mínima.
+                </p>
+            </div>
+
+            <span class="warehouse__section-count">
+                {{ low_stock_count }}
+            </span>
+        </header>
+
+        {% if low_stock %}
+            <div class="warehouse__table-container">
+                <table class="warehouse__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Producto</th>
+                            <th scope="col">Localización</th>
+                            <th scope="col">Existencias</th>
+                            <th scope="col">Mínimo</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for stock in low_stock %}
+                            <tr>
+                                <td>
+                                    <strong>{{ stock.product.code }}</strong>
+                                    <span>{{ stock.product.description }}</span>
+                                </td>
+                                <td>
+                                    {{ stock.location.code }}
+                                </td>
+                                <td>{{ stock.quantity }}</td>
+                                <td>{{ stock.minimum_quantity }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if low_stock_count > 5 %}
+                <p class="warehouse__more">
+                    Se muestran los primeros 5 registros.
+                    <a href="{% url 'stock_list' %}">Consultar todo el stock</a>
+                </p>
+            {% endif %}
+        {% else %}
+            <p class="warehouse__empty">
+                No hay productos por debajo de su stock mínimo.
+            </p>
+        {% endif %}
+
+    </section>
+
+    <section class="warehouse__section">
+
+        <header class="warehouse__section-header">
+            <div>
+                <h2 class="warehouse__section-title">Actividad reciente</h2>
+                <p class="warehouse__section-description">
+                    Últimos movimientos registrados en el almacén.
+                </p>
+            </div>
+        </header>
+
+        {% if recent_movements %}
+            <div class="warehouse__table-container">
+                <table class="warehouse__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Operación</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Productos</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for movement in recent_movements %}
+                            <tr>
+                                <td>
+                                    {{ movement.get_movement_type_display }}
+                                </td>
+                                <td>
+                                    {{ movement.created_at|date:"d/m/Y H:i" }}
+                                </td>
+                                <td>{{ movement.created_by.username }}</td>
+                                <td>{{ movement.lines.all|length }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="warehouse__empty">
+                Todavía no se han registrado movimientos.
+            </p>
+        {% endif %}
+
+    </section>
+
+    <section class="warehouse__footer-actions">
+        <a href="{% url 'stock_list' %}" class="warehouse__secondary-action">
+            Consultar existencias
+        </a>
+
+        <a href="{% url 'location_list' %}" class="warehouse__secondary-action">
+            Gestionar localizaciones
+        </a>
+    </section>
+
+</section>
+
+{% endblock %}

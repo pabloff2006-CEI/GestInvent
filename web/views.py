@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
 from django.views.decorators.http import require_http_methods
+from django.db.models import Sum, F
 
 from .forms import (
     ProductForm,
@@ -473,4 +474,69 @@ def movement_create(request):
             "formset": formset,
             "stock_availability": get_stock_availability(),
         },
+    )
+
+
+@login_required
+@permission_required("web.view_stock", raise_exception=True)
+def warehouse(request):
+    total_units = (
+        Stock.objects.aggregate(total=Sum("quantity"))["total"] or 0
+    )
+
+    product_count = (
+        Stock.objects
+        .filter(quantity__gt=0)
+        .values("product_id")
+        .distinct()
+        .count()
+    )
+
+    location_count = (
+        Stock.objects
+        .filter(quantity__gt=0)
+        .values("location_id")
+        .distinct()
+        .count()
+    )
+
+    low_stock = (
+        Stock.objects
+        .filter(
+            minimum_quantity__gt=0,
+            quantity__lte=F("minimum_quantity"),
+        )
+        .select_related("product", "location")
+        .order_by("quantity", "product__code")[:5]
+    )
+
+    low_stock_count = Stock.objects.filter(
+        minimum_quantity__gt=0,
+        quantity__lte=F("minimum_quantity"),
+    ).count()
+
+    recent_movements = (
+        Movement.objects
+        .select_related("created_by")
+        .prefetch_related(
+            "lines__product",
+            "lines__origin",
+            "lines__destination",
+            "lines__location",
+        )[:8]
+    )
+
+    context = {
+        "total_units": total_units,
+        "product_count": product_count,
+        "location_count": location_count,
+        "low_stock": low_stock,
+        "low_stock_count": low_stock_count,
+        "recent_movements": recent_movements,
+    }
+
+    return render(
+        request,
+        "management/warehouse/warehouse.html",
+        context,
     )
