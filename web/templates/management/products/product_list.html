@@ -26,6 +26,17 @@
                 <span class="products__summary-value">{{ products.count }}</span>
             </div>
 
+            {% if perms.web.view_product %}
+                <a
+                    href="{% url 'product_export' %}"
+                    class="export-button"
+                    aria-label="Descargar productos en CSV"
+                    title="Descargar productos"
+                >
+                    {% icon 'download' %}
+                </a>
+            {% endif %}
+
             {% if perms.web.add_product %}
                 <a
                     href="{% url 'product_create' %}"

@@ -117,3 +117,145 @@ def export_providers_csv():
     return response
 
 
+def export_locations_csv():
+    response, writer = create_csv_response(
+        "localizaciones.csv",
+        [
+            "Código",
+            "Descripción",
+            "Código de localización padre",
+            "Descripción de localización padre",
+        ],
+    )
+
+    locations = (
+        Location.objects
+        .select_related("parent")
+        .order_by("code")
+    )
+
+    for location in locations:
+        safe_csv_row(writer, [
+            location.code,
+            location.description,
+            location.parent.code if location.parent else "",
+            location.parent.description if location.parent else "",
+        ])
+
+    return response
+
+
+def export_stock_csv():
+    response, writer = create_csv_response(
+        "stock.csv",
+        [
+            "Código de producto",
+            "Descripción del producto",
+            "Código de localización",
+            "Descripción de localización",
+            "Cantidad",
+            "Stock mínimo",
+            "Fecha del último recuento",
+        ],
+    )
+
+    stocks = (
+        Stock.objects
+        .select_related("product", "location")
+        .order_by("product__code", "location__code")
+    )
+
+    for stock in stocks:
+        safe_csv_row(writer, [
+            stock.product.code,
+            stock.product.description,
+            stock.location.code,
+            stock.location.description,
+            stock.quantity,
+            stock.minimum_quantity,
+            (
+                stock.date_last_count.strftime("%d/%m/%Y")
+                if stock.date_last_count else ""
+            ),
+        ])
+
+    return response
+
+
+def export_movements_csv():
+    response, writer = create_csv_response(
+        "movimientos.csv",
+        [
+            "Identificador del movimiento",
+            "Tipo de movimiento",
+            "Fecha",
+            "Usuario",
+            "Observaciones",
+            "Código de producto",
+            "Descripción del producto",
+            "Cantidad",
+            "Localización de origen",
+            "Localización de destino",
+            "Localización del ajuste",
+            "Dirección del ajuste",
+        ],
+    )
+
+    movements = (
+        Movement.objects
+        .select_related("created_by")
+        .prefetch_related(
+            "lines__product",
+            "lines__origin",
+            "lines__destination",
+            "lines__location",
+        )
+        .order_by("-created_at")
+    )
+
+    for movement in movements:
+        movement_date = timezone.localtime(
+            movement.created_at
+        ).strftime("%d/%m/%Y %H:%M:%S")
+
+        lines = movement.lines.all()
+
+        # Cada línea ocupa una fila.
+        # Los datos generales del movimiento se repiten
+        # para que cada fila pueda entenderse por separado.
+
+        if not lines.exists():
+            safe_csv_row(writer, [
+                str(movement.pk),
+                movement.get_movement_type_display(),
+                movement_date,
+                movement.created_by.username,
+                movement.notes,
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+            ])
+
+            continue
+
+        for line in lines:
+            safe_csv_row(writer, [
+                str(movement.pk),
+                movement.get_movement_type_display(),
+                movement_date,
+                movement.created_by.username,
+                movement.notes,
+                line.product.code,
+                line.product.description,
+                line.quantity,
+                line.origin.code if line.origin else "",
+                line.destination.code if line.destination else "",
+                line.location.code if line.location else "",
+                line.get_adjustment_direction_display(),
+            ])
+
+    return response

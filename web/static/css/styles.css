@@ -5115,3 +5115,94 @@ input:focus-visible {
         transform: none;
     }
 }
+
+
+/* =========================================
+   EXPORTACIÓN CSV
+========================================= */
+
+.export-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-white);
+    color: var(--color-black);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.export-button:hover {
+    color: var(--blue-300);
+    border-color: var(--blue-300);
+    background-color: var(--color-light-gray);
+}
+
+.export-button i {
+    font-size: 16px;
+}
+
+.export-button:focus-visible {
+    outline: 3px solid var(--blue-200);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   ACCIONES DE CABECERA
+========================================= */
+
+.products__header-actions,
+.providers__header-actions,
+.locations__header-actions,
+.stock__header-actions {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 12px;
+}
+
+
+/* =========================================
+   ACCIONES DE CABECERA DE ALMACÉN
+========================================= */
+
+.warehouse__header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+
+    .products__header-actions,
+    .providers__header-actions,
+    .locations__header-actions,
+    .stock__header-actions {
+        width: 100%;
+        align-items: center;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .warehouse__header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+}

@@ -58,9 +58,15 @@ urlpatterns = [
     ),
 
     path(
-    "productos/<uuid:pk>/eliminar/",
-    views.product_delete,
-    name="product_delete",
+        "productos/<uuid:pk>/eliminar/",
+        views.product_delete,
+        name="product_delete",
+    ),
+
+    path(
+        "productos/exportar/",
+        views.product_export,
+        name="product_export",
     ),
 
     #################################
@@ -80,6 +86,12 @@ urlpatterns = [
         name="provider_delete",
     ),
 
+    path(
+        "proveedores/exportar/",
+        views.provider_export,
+        name="provider_export",
+    ),
+
     #####################################
     #          LOCALIZACIONES           #
     #####################################
@@ -97,6 +109,12 @@ urlpatterns = [
         name="location_delete",
     ),
 
+    path(
+        "localizaciones/exportar/",
+        views.location_export,
+        name="location_export",
+    ),
+
     ############################
     #          STOCK           #
     ############################
@@ -105,6 +123,12 @@ urlpatterns = [
     path("stock/nuevo/", views.stock_create, name="stock_create"),
     path("stock/<uuid:pk>/editar/", views.stock_update, name="stock_update"),
     path("stock/<uuid:pk>/eliminar/", views.stock_delete, name="stock_delete"),
+
+    path(
+        "stock/exportar/",
+        views.stock_export,
+        name="stock_export",
+    ),
 
     ################################
     #         MOVIMIENTOS          #
@@ -121,4 +145,10 @@ urlpatterns = [
     ###############################
 
     path("almacen/", views.warehouse, name="warehouse"),
+
+    path(
+        "almacen/exportar-movimientos/",
+        views.movement_export,
+        name="movement_export",
+    ),
 ]

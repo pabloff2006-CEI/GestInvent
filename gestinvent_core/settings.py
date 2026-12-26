@@ -72,6 +72,10 @@ DJANGO_ICONS = {
         "alert": {
             "name": "fa-solid fa-triangle-exclamation",
         },
+
+        "download": {
+            "name": "fa-solid fa-download",
+        },
     },
 }
 

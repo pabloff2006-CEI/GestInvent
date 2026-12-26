@@ -26,6 +26,17 @@
                 <span class="stock__summary-value">{{ stocks.count }}</span>
             </div>
 
+            {% if perms.web.view_stock %}
+                <a
+                    href="{% url 'stock_export' %}"
+                    class="export-button"
+                    aria-label="Descargar stock en CSV"
+                    title="Descargar stock"
+                >
+                    {% icon 'download' %}
+                </a>
+            {% endif %}
+
             {% if perms.web.add_stock %}
                 <a href="{% url 'stock_create' %}" class="stock__create-button" aria-label="Añadir registro de stock">+</a>
             {% endif %}

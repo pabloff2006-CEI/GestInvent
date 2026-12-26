@@ -33,7 +33,9 @@ from .services import register_movement
 from .exports import (
     export_products_csv,
     export_providers_csv,
-
+    export_locations_csv,
+    export_stock_csv,
+    export_movements_csv,
 )
 
 
@@ -583,3 +585,20 @@ def product_export(request):
 def provider_export(request):
     return export_providers_csv()
 
+
+@login_required(login_url="login")
+@permission_required("web.view_location", raise_exception=True)
+def location_export(request):
+    return export_locations_csv()
+
+
+@login_required(login_url="login")
+@permission_required("web.view_stock", raise_exception=True)
+def stock_export(request):
+    return export_stock_csv()
+
+
+@login_required(login_url="login")
+@permission_required("web.view_stock", raise_exception=True)
+def movement_export(request):
+    return export_movements_csv()

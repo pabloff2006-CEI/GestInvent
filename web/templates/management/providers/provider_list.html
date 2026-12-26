@@ -25,6 +25,17 @@
                 <span class="providers__summary-value">{{ providers.count }}</span>
             </div>
 
+            {% if perms.web.view_provider %}
+                <a
+                    href="{% url 'provider_export' %}"
+                    class="export-button"
+                    aria-label="Descargar proveedores en CSV"
+                    title="Descargar proveedores"
+                >
+                    {% icon 'download' %}
+                </a>
+            {% endif %}
+
             {% if perms.web.add_provider %}
                 <a
                     href="{% url 'provider_create' %}"

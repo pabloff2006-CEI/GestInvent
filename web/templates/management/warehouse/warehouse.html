@@ -1,6 +1,7 @@
 
 {% extends "management/base_management.html" %}
 {% load static %}
+{% load icons %}
 
 {% block management_title %}GestInvent | Almacén{% endblock %}
 
@@ -18,9 +19,22 @@
             </p>
         </div>
 
-        <a href="{% url 'movement_create' %}" class="warehouse__primary-action">
-            Registrar movimiento
-        </a>
+        <div class="warehouse__header-actions">
+            {% if perms.web.view_stock %}
+                <a
+                    href="{% url 'movement_export' %}"
+                    class="export-button"
+                    aria-label="Descargar historial de movimientos en CSV"
+                    title="Descargar movimientos"
+                >
+                    {% icon 'download' %}
+                </a>
+            {% endif %}
+
+            <a href="{% url 'movement_create' %}" class="warehouse__primary-action">
+                Registrar movimiento
+            </a>
+        </div>
     </header>
 
     <section class="warehouse__summary" aria-label="Resumen de existencias">

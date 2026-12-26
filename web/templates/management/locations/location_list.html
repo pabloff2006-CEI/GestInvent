@@ -25,6 +25,17 @@
                 <span class="locations__summary-value">{{ locations.count }}</span>
             </div>
 
+            {% if perms.web.view_location %}
+                <a
+                    href="{% url 'location_export' %}"
+                    class="export-button"
+                    aria-label="Descargar localizaciones en CSV"
+                    title="Descargar localizaciones"
+                >
+                    {% icon 'download' %}
+                </a>
+            {% endif %}
+
             {% if perms.web.add_location %}
                 <a href="{% url 'location_create' %}" class="locations__create-button" aria-label="Añadir localización">
                     +
