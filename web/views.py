@@ -44,8 +44,63 @@ def landing(request):
 
 
 @login_required(login_url="login")
+@permission_required("web.view_stock", raise_exception=True)
 def dashboard(request):
-    return render(request, "management/dashboard/dashboard.html")
+
+    total_units = (
+        Stock.objects.aggregate(total=Sum("quantity"))["total"] or 0
+    )
+
+    product_count = (
+        Stock.objects
+        .filter(quantity__gt=0)
+        .values("product_id")
+        .distinct()
+        .count()
+    )
+
+    location_count = (
+        Stock.objects
+        .filter(quantity__gt=0)
+        .values("location_id")
+        .distinct()
+        .count()
+    )
+
+    low_stock_queryset = Stock.objects.filter(
+        minimum_quantity__gt=0,
+        quantity__lte=F("minimum_quantity"),
+    )
+
+    low_stock = (
+        low_stock_queryset
+        .select_related("product", "location")
+        .order_by("quantity", "product__code")[:5]
+    )
+
+    low_stock_count = low_stock_queryset.count()
+
+    recent_movements = (
+        Movement.objects
+        .select_related("created_by")
+        .prefetch_related("lines")
+        [:8]
+    )
+
+    context = {
+        "total_units": total_units,
+        "product_count": product_count,
+        "location_count": location_count,
+        "low_stock": low_stock,
+        "low_stock_count": low_stock_count,
+        "recent_movements": recent_movements,
+    }
+
+    return render(
+        request,
+        "management/dashboard/dashboard.html",
+        context,
+    )
 
 
 @login_required(login_url="login")
@@ -488,52 +543,11 @@ def movement_create(request):
 @login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def warehouse(request):
-    total_units = (
-        Stock.objects.aggregate(total=Sum("quantity"))["total"] or 0
-    )
 
-    product_count = (
-        Stock.objects
-        .filter(quantity__gt=0)
-        .values("product_id")
-        .distinct()
-        .count()
-    )
-
-    location_count = (
-        Stock.objects
-        .filter(quantity__gt=0)
-        .values("location_id")
-        .distinct()
-        .count()
-    )
-
-    low_stock_queryset = Stock.objects.filter(
-        minimum_quantity__gt=0,
-        quantity__lte=F("minimum_quantity"),
-    )
-
-    low_stock = (
-        low_stock_queryset
-        .select_related("product", "location")
-        .order_by("quantity", "product__code")[:5]
-    )
-
-    low_stock_count = low_stock_queryset.count()
-
-    occupied_locations = (
+    # Obtenemos todas las localizaciones hoja, incluidas las vacías.
+    leaf_locations = (
         Location.objects
-        .filter(
-            children__isnull=True,
-            stock_entries__quantity__gt=0,
-        )
-        .annotate(
-            total_units=Sum("stock_entries__quantity"),
-            product_count=Count(
-                "stock_entries__product",
-                distinct=True,
-            ),
-        )
+        .filter(children__isnull=True)
         .select_related("parent")
         .prefetch_related(
             Prefetch(
@@ -550,21 +564,46 @@ def warehouse(request):
         .order_by("parent__code", "code")
     )
 
-    recent_movements = (
-        Movement.objects
-        .select_related("created_by")
-        .prefetch_related("lines")
-        [:8]
-    )
+    # Agrupamos las subsecciones dentro de su localización principal.
+    shelves_by_id = {}
+
+    for location in leaf_locations:
+        if location.parent_id:
+            shelf_id = location.parent_id
+            shelf_code = location.parent.code
+            shelf_description = location.parent.description
+        else:
+            shelf_id = location.pk
+            shelf_code = location.code
+            shelf_description = location.description
+
+        if shelf_id not in shelves_by_id:
+            shelves_by_id[shelf_id] = {
+                "code": shelf_code,
+                "description": shelf_description,
+                "compartments": [],
+                "total_units": 0,
+                "occupied_count": 0,
+            }
+
+        location.total_units = sum(
+            stock.quantity for stock in location.available_stock
+        )
+
+        location.product_count = len(location.available_stock)
+        location.is_occupied = location.total_units > 0
+
+        shelf = shelves_by_id[shelf_id]
+        shelf["compartments"].append(location)
+        shelf["total_units"] += location.total_units
+
+        if location.is_occupied:
+            shelf["occupied_count"] += 1
+
+    warehouse_shelves = list(shelves_by_id.values())
 
     context = {
-        "total_units": total_units,
-        "product_count": product_count,
-        "location_count": location_count,
-        "low_stock": low_stock,
-        "low_stock_count": low_stock_count,
-        "recent_movements": recent_movements,
-        "occupied_locations": occupied_locations,
+        "warehouse_shelves": warehouse_shelves,
     }
 
     return render(
@@ -572,7 +611,6 @@ def warehouse(request):
         "management/warehouse/warehouse.html",
         context,
     )
-
 
 @login_required(login_url="login")
 @permission_required("web.view_product", raise_exception=True)

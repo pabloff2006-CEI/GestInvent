@@ -1,4 +1,3 @@
-
 {% extends "management/base_management.html" %}
 {% load static %}
 {% load icons %}
@@ -14,12 +13,15 @@
     <header class="warehouse__header">
         <div class="warehouse__heading">
             <h1 class="warehouse__title">Almacén</h1>
+
             <p class="warehouse__description">
-                Consulta las existencias y controla las operaciones del inventario.
+                Consulta la distribución física de las localizaciones
+                y controla las operaciones del inventario.
             </p>
         </div>
 
         <div class="warehouse__header-actions">
+
             {% if perms.web.view_stock %}
                 <a
                     href="{% url 'movement_export' %}"
@@ -31,31 +33,15 @@
                 </a>
             {% endif %}
 
-            <a href="{% url 'movement_create' %}" class="warehouse__primary-action">
+            <a
+                href="{% url 'movement_create' %}"
+                class="warehouse__primary-action"
+            >
                 Registrar movimiento
             </a>
+
         </div>
     </header>
-
-    <section class="warehouse__summary" aria-label="Resumen de existencias">
-
-        <article class="warehouse__metric">
-            <span class="warehouse__metric-label">Unidades disponibles</span>
-            <strong class="warehouse__metric-value">{{ total_units }}</strong>
-        </article>
-
-        <article class="warehouse__metric">
-            <span class="warehouse__metric-label">Productos con existencias</span>
-            <strong class="warehouse__metric-value">{{ product_count }}</strong>
-        </article>
-
-        <article class="warehouse__metric">
-            <span class="warehouse__metric-label">Localizaciones ocupadas</span>
-            <strong class="warehouse__metric-value">{{ location_count }}</strong>
-        </article>
-
-    </section>
-
 
     <!-- DISTRIBUCIÓN DEL ALMACÉN -->
 
@@ -66,134 +52,177 @@
                 <h2 class="warehouse__section-title">
                     Distribución del almacén
                 </h2>
+
                 <p class="warehouse__section-description">
-                    Selecciona una localización para consultar su contenido.
+                    Selecciona un compartimento para consultar su contenido.
                 </p>
             </div>
 
-            <span class="warehouse__section-count">
-                {{ location_count }}
-            </span>
         </header>
 
-        {% if occupied_locations %}
+        {% if warehouse_shelves %}
 
-            <div class="warehouse-map__locations">
+            <div class="warehouse-map__layout">
 
-                {% for location in occupied_locations %}
+                <!-- ESTANTERÍAS -->
 
-                    <button
-                        type="button"
-                        class="warehouse-map__location"
-                        data-location-trigger="{{ location.pk }}"
-                        aria-controls="warehouse-location-{{ location.pk }}"
-                        aria-expanded="false"
-                    >
+                <div class="warehouse-map__shelves">
 
-                        <span class="warehouse-map__location-top">
-                            <strong>{{ location.code }}</strong>
-                            <span class="warehouse-map__indicator"></span>
-                        </span>
+                    {% for shelf in warehouse_shelves %}
 
-                        <span class="warehouse-map__shelf" aria-hidden="true">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                        </span>
+                        <article class="warehouse-map__rack">
 
-                        <span class="warehouse-map__location-description">
-                            {{ location.description }}
-                        </span>
+                            <header class="warehouse-map__rack-header">
+                                <div>
+                                    <h3>{{ shelf.code }}</h3>
+                                    <p>{{ shelf.description }}</p>
+                                </div>
 
-                        {% if location.parent %}
-                            <span class="warehouse-map__parent">
-                                {{ location.parent.code }}
-                            </span>
-                        {% endif %}
-
-                        <span class="warehouse-map__location-footer">
-                            <span>
-                                {{ location.product_count }}
-                                {% if location.product_count == 1 %}
-                                    producto
-                                {% else %}
-                                    productos
-                                {% endif %}
-                            </span>
-
-                            <strong>{{ location.total_units }} uds.</strong>
-                        </span>
-
-                    </button>
-
-                {% endfor %}
-
-            </div>
-
-
-            <!-- CONTENIDO DE LAS LOCALIZACIONES -->
-
-            <div class="warehouse-map__details">
-
-                {% for location in occupied_locations %}
-
-                    <section
-                        id="warehouse-location-{{ location.pk }}"
-                        class="warehouse-map__detail"
-                        data-location-panel
-                        hidden
-                        aria-label="Contenido de {{ location.code }}"
-                    >
-
-                        <header class="warehouse-map__detail-header">
-                            <div>
-                                <span class="warehouse-map__detail-eyebrow">
-                                    CONTENIDO DE LA LOCALIZACIÓN
+                                <span class="warehouse-map__rack-summary">
+                                    {{ shelf.occupied_count }}/{{ shelf.compartments|length }}
+                                    ocupados
                                 </span>
+                            </header>
 
-                                <h3>{{ location.code }}</h3>
+                            <div class="warehouse-map__rack-frame">
 
-                                <p>{{ location.description }}</p>
+                                <div class="warehouse-map__rack-compartments">
+
+                                    {% for location in shelf.compartments %}
+
+                                        <button
+                                            type="button"
+                                            class="warehouse-map__compartment{% if location.is_occupied %} warehouse-map__compartment--occupied{% endif %}"
+                                            data-location-trigger="{{ location.pk }}"
+                                            aria-controls="warehouse-location-{{ location.pk }}"
+                                            aria-expanded="false"
+                                            aria-label="Localización {{ location.code }}{% if location.is_occupied %}, {{ location.total_units }} unidades{% else %}, vacía{% endif %}"
+                                        >
+
+                                            <span class="warehouse-map__compartment-code">
+                                                {{ location.code }}
+                                            </span>
+
+                                            <span
+                                                class="warehouse-map__compartment-object"
+                                                aria-hidden="true"
+                                            >
+                                                <span></span>
+                                            </span>
+
+                                            <span class="warehouse-map__compartment-footer">
+                                                {% if location.is_occupied %}
+                                                    <strong>{{ location.total_units }} uds.</strong>
+                                                {% else %}
+                                                    <span>Vacío</span>
+                                                {% endif %}
+                                            </span>
+
+                                        </button>
+
+                                    {% endfor %}
+
+                                </div>
+
                             </div>
 
-                            <div class="warehouse-map__detail-total">
-                                <strong>{{ location.total_units }}</strong>
-                                <span>unidades</span>
-                            </div>
-                        </header>
+                        </article>
 
-                        <div class="warehouse-map__products">
+                    {% endfor %}
 
-                            {% for stock in location.available_stock %}
+                </div>
 
-                                <article class="warehouse-map__product">
+                <!-- PANEL DE CONTENIDO -->
 
-                                    <span
-                                        class="warehouse-map__product-object"
-                                        aria-hidden="true"
-                                    >
-                                        <span></span>
-                                    </span>
+                <aside
+                    class="warehouse-map__details"
+                    aria-label="Contenido de la localización seleccionada"
+                    aria-live="polite"
+                    hidden
+                >
 
-                                    <span class="warehouse-map__product-info">
-                                        <strong>{{ stock.product.code }}</strong>
-                                        <span>{{ stock.product.description }}</span>
-                                    </span>
+                    {% for shelf in warehouse_shelves %}
 
-                                    <span class="warehouse-map__product-quantity">
-                                        <strong>{{ stock.quantity }}</strong>
-                                        <span>uds.</span>
-                                    </span>
+                        {% for location in shelf.compartments %}
 
-                                </article>
+                            <section
+                                id="warehouse-location-{{ location.pk }}"
+                                class="warehouse-map__detail"
+                                data-location-panel
+                                hidden
+                                aria-label="Contenido de {{ location.code }}"
+                            >
 
-                            {% endfor %}
+                                <header class="warehouse-map__detail-header">
+                                    <div>
+                                        <span class="warehouse-map__detail-eyebrow">
+                                            CONTENIDO DEL COMPARTIMENTO
+                                        </span>
 
-                        </div>
+                                        <h3 tabindex="-1">
+                                            {{ location.code }}
+                                        </h3>
 
-                    </section>
+                                        <p>
+                                            {{ location.description }}
+                                            {% if location.parent %}
+                                                · {{ location.parent.code }}
+                                            {% endif %}
+                                        </p>
+                                    </div>
 
-                {% endfor %}
+                                    <div class="warehouse-map__detail-total">
+                                        <strong>{{ location.total_units }}</strong>
+                                        <span>unidades</span>
+                                    </div>
+                                </header>
+
+                                {% if location.available_stock %}
+
+                                    <div class="warehouse-map__products">
+
+                                        {% for stock in location.available_stock %}
+
+                                            <article class="warehouse-map__product">
+
+                                                <span
+                                                    class="warehouse-map__product-object"
+                                                    aria-hidden="true"
+                                                >
+                                                    <span></span>
+                                                </span>
+
+                                                <span class="warehouse-map__product-info">
+                                                    <strong>{{ stock.product.code }}</strong>
+                                                    <span>{{ stock.product.description }}</span>
+                                                </span>
+
+                                                <span class="warehouse-map__product-quantity">
+                                                    <strong>{{ stock.quantity }}</strong>
+                                                    <span>uds.</span>
+                                                </span>
+
+                                            </article>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                {% else %}
+
+                                    <p class="warehouse-map__empty">
+                                        Este compartimento está vacío.
+                                    </p>
+
+                                {% endif %}
+
+                            </section>
+
+                        {% endfor %}
+
+                    {% endfor %}
+
+                </aside>
 
             </div>
 
@@ -201,12 +230,12 @@
 
             <div class="warehouse-map__empty">
                 <p class="warehouse-map__empty-title">
-                    Todavía no hay localizaciones ocupadas.
+                    Todavía no hay localizaciones disponibles.
                 </p>
 
                 <p>
-                    Cuando registres entradas de productos, podrás consultar
-                    aquí su distribución dentro del almacén.
+                    Cuando configures las localizaciones del almacén,
+                    podrás consultar aquí su distribución.
                 </p>
             </div>
 
@@ -214,131 +243,24 @@
 
     </section>
 
-
-    <!-- STOCK BAJO -->
-
-    <section class="warehouse__section">
-
-        <header class="warehouse__section-header">
-            <div>
-                <h2 class="warehouse__section-title">Stock bajo</h2>
-                <p class="warehouse__section-description">
-                    Productos que han alcanzado su cantidad mínima.
-                </p>
-            </div>
-
-            <span class="warehouse__section-count">
-                {{ low_stock_count }}
-            </span>
-        </header>
-
-        {% if low_stock %}
-
-            <div class="warehouse__table-container">
-                <table class="warehouse__table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Producto</th>
-                            <th scope="col">Localización</th>
-                            <th scope="col">Existencias</th>
-                            <th scope="col">Mínimo</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for stock in low_stock %}
-                            <tr>
-                                <td>
-                                    <strong>{{ stock.product.code }}</strong>
-                                    <span>{{ stock.product.description }}</span>
-                                </td>
-                                <td>{{ stock.location.code }}</td>
-                                <td>{{ stock.quantity }}</td>
-                                <td>{{ stock.minimum_quantity }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            {% if low_stock_count > 5 %}
-                <p class="warehouse__more">
-                    Se muestran los primeros 5 registros.
-                    <a href="{% url 'stock_list' %}">
-                        Consultar todo el stock
-                    </a>
-                </p>
-            {% endif %}
-
-        {% else %}
-
-            <p class="warehouse__empty">
-                No hay productos por debajo de su stock mínimo.
-            </p>
-
-        {% endif %}
-
-    </section>
-
-
-    <!-- ACTIVIDAD RECIENTE -->
-
-    <section class="warehouse__section">
-
-        <header class="warehouse__section-header">
-            <div>
-                <h2 class="warehouse__section-title">Actividad reciente</h2>
-                <p class="warehouse__section-description">
-                    Últimos movimientos registrados en el almacén.
-                </p>
-            </div>
-        </header>
-
-        {% if recent_movements %}
-
-            <div class="warehouse__table-container">
-                <table class="warehouse__table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Operación</th>
-                            <th scope="col">Fecha</th>
-                            <th scope="col">Usuario</th>
-                            <th scope="col">Productos</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for movement in recent_movements %}
-                            <tr>
-                                <td>{{ movement.get_movement_type_display }}</td>
-                                <td>{{ movement.created_at|date:"d/m/Y H:i" }}</td>
-                                <td>{{ movement.created_by.username }}</td>
-                                <td>{{ movement.lines.all|length }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-        {% else %}
-
-            <p class="warehouse__empty">
-                Todavía no se han registrado movimientos.
-            </p>
-
-        {% endif %}
-
-    </section>
-
+    <!-- ACCIONES -->
 
     <section class="warehouse__footer-actions">
-        <a href="{% url 'stock_list' %}" class="warehouse__secondary-action">
+
+        <a
+            href="{% url 'stock_list' %}"
+            class="warehouse__secondary-action"
+        >
             Consultar existencias
         </a>
 
-        <a href="{% url 'location_list' %}" class="warehouse__secondary-action">
+        <a
+            href="{% url 'location_list' %}"
+            class="warehouse__secondary-action"
+        >
             Gestionar localizaciones
         </a>
+
     </section>
 
 </section>
