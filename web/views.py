@@ -132,6 +132,13 @@ def dashboard(request):
         context,
     )
 
+def custom_404(request, exception):
+    return render(
+        request,
+        "404.html",
+        status=404,
+    )
+
 
 @login_required(login_url="login")
 @permission_required("web.view_product", raise_exception=True)

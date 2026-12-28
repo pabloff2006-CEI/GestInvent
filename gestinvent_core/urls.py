@@ -14,9 +14,12 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+import os
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.conf import settings
+from django.urls import path, re_path
+from django.views.static import serve
 
 from web import views
 
@@ -168,7 +171,7 @@ urlpatterns = [
     ##################################
     #           INSTALADOR           #
     ##################################
-    
+
     path(
         "instalador/recoger/<uuid:product_id>/",
         views.installer_pickup,
@@ -176,3 +179,17 @@ urlpatterns = [
     ),
 
 ]
+
+if os.environ.get("DJANGO_SERVE_STATIC", "False").lower() == "true":
+    urlpatterns += [
+        re_path(
+            r"^static/(?P<path>.*)$",
+            serve,
+            {
+                "document_root": settings.BASE_DIR / "web" / "static",
+            },
+        ),
+    ]
+
+
+handler404 = "web.views.custom_404"
