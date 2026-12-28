@@ -1,0 +1,228 @@
+{% extends "management/base_management.html" %}
+{% load icons %}
+{% load tz %}
+
+{% block management_title %}
+    GestInvent | Recogidas
+{% endblock %}
+
+{% block breadcrumb %}
+    Recogidas
+{% endblock %}
+
+{% block management_content %}
+<section class="pickups">
+
+    <header class="pickups__header">
+        <div class="pickups__heading">
+            <h1 class="pickups__title">Recogidas</h1>
+            <p class="pickups__description">
+                Consulta los productos retirados por los instaladores.
+            </p>
+        </div>
+
+        <div class="pickups__header-actions">
+            <div class="pickups__summary">
+                <span class="pickups__summary-label">
+                    Registros de recogida:
+                </span>
+                <span class="pickups__summary-value">
+                    {{ pickup_count }}
+                </span>
+            </div>
+
+            <a
+                href="{% url 'pickup_export' %}?{{ request.GET.urlencode }}"
+                class="export-button"
+                aria-label="Descargar recogidas en CSV"
+                title="Descargar recogidas"
+            >
+                {% icon 'download' %}
+            </a>
+        </div>
+    </header>
+
+    <section class="pickups__filters">
+        <form method="get" class="pickups__filter-form">
+
+            <div class="pickups__filter-field">
+                <label for="pickup-installer">Instalador</label>
+                <select
+                    id="pickup-installer"
+                    name="installer"
+                    class="pickups__filter-input"
+                >
+                    <option value="">Todos</option>
+
+                    {% for installer in installers %}
+                        <option
+                            value="{{ installer.pk }}"
+                            {% if selected_installer == installer.pk|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ installer.get_full_name|default:installer.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="pickups__filter-field">
+                <label for="pickup-product">Producto</label>
+                <select
+                    id="pickup-product"
+                    name="product"
+                    class="pickups__filter-input"
+                >
+                    <option value="">Todos</option>
+
+                    {% for product in products %}
+                        <option
+                            value="{{ product.pk }}"
+                            {% if selected_product == product.pk|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ product.code }} — {{ product.description }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="pickups__filter-field">
+                <label for="pickup-location">Localización</label>
+                <select
+                    id="pickup-location"
+                    name="location"
+                    class="pickups__filter-input"
+                >
+                    <option value="">Todas</option>
+
+                    {% for location in locations %}
+                        <option
+                            value="{{ location.pk }}"
+                            {% if selected_location == location.pk|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ location.code }} — {{ location.description }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="pickups__filter-field">
+                <label for="pickup-date-from">Desde</label>
+                <input
+                    type="date"
+                    id="pickup-date-from"
+                    name="date_from"
+                    class="pickups__filter-input"
+                    value="{{ date_from }}"
+                >
+            </div>
+
+            <div class="pickups__filter-field">
+                <label for="pickup-date-to">Hasta</label>
+                <input
+                    type="date"
+                    id="pickup-date-to"
+                    name="date_to"
+                    class="pickups__filter-input"
+                    value="{{ date_to }}"
+                >
+            </div>
+
+            <div class="pickups__filter-actions">
+                <button type="submit" class="pickups__filter-submit">
+                    Filtrar
+                </button>
+
+                <a
+                    href="{% url 'pickup_list' %}"
+                    class="pickups__filter-reset"
+                >
+                    Limpiar
+                </a>
+            </div>
+
+        </form>
+    </section>
+
+    <div class="pickups__card">
+        <div class="pickups__card-header">
+            <h2 class="pickups__card-title">
+                Historial de recogidas
+            </h2>
+        </div>
+
+        {% if pickup_lines %}
+            <div class="pickups__table-container">
+                <table class="pickups__table">
+                    <thead>
+                        <tr>
+                            <th>Fecha y hora</th>
+                            <th>Instalador</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Localización de origen</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for line in pickup_lines %}
+                            <tr>
+                                <td>
+                                    {{ line.movement.created_at|localtime|date:"d/m/Y H:i" }}
+                                </td>
+
+                                <td>
+                                    <span class="pickups__installer">
+                                        {{ line.movement.created_by.get_full_name|default:line.movement.created_by.username }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="pickups__product-code">
+                                        {{ line.product.code }}
+                                    </span>
+                                    <span class="pickups__product-description">
+                                        {{ line.product.description }}
+                                    </span>
+                                </td>
+
+                                <td class="pickups__quantity">
+                                    {{ line.quantity }}
+                                </td>
+
+                                <td>
+                                    {% if line.origin_id %}
+                                        <span class="pickups__location-code">
+                                            {{ line.origin.code }}
+                                        </span>
+                                        <span class="pickups__location-description">
+                                            {{ line.origin.description }}
+                                        </span>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="pickups__empty">
+                {% if request.GET %}
+                    <p>No se han encontrado recogidas.</p>
+                    <p>
+                        Prueba a modificar los filtros para consultar otros registros.
+                    </p>
+                {% else %}
+                    <p>No hay recogidas registradas.</p>
+                    <p>
+                        Las recogidas realizadas por los instaladores aparecerán aquí.
+                    </p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

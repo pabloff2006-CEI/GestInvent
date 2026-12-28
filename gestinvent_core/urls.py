@@ -151,4 +151,10 @@ urlpatterns = [
         views.movement_export,
         name="movement_export",
     ),
+
+    #################################
+    #           RECOGIDAS           #
+    #################################
+    path("recogidas/", views.pickup_list, name="pickup_list"),
+    path("recogidas/exportar/", views.pickup_export, name="pickup_export"),
 ]

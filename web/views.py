@@ -1,4 +1,7 @@
 
+import csv
+from uuid import UUID
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
@@ -6,6 +9,10 @@ from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
 from django.views.decorators.http import require_http_methods
 from django.db.models import Count, F, Prefetch, Sum
+from django.contrib.auth import get_user_model
+from django.http import HttpResponse
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 from .forms import (
     ProductForm,
@@ -26,6 +33,7 @@ from .models import (
     Location,
     Stock,
     Movement,
+    MovementLine,
 )
 
 from .services import register_movement
@@ -640,3 +648,160 @@ def stock_export(request):
 @permission_required("web.view_stock", raise_exception=True)
 def movement_export(request):
     return export_movements_csv()
+
+
+def get_pickup_lines(request):
+    lines = (
+        MovementLine.objects
+        .filter(
+            movement__source=Movement.Source.INSTALLER_PICKUP,
+            movement__movement_type=Movement.Type.EXIT,
+        )
+        .select_related(
+            "movement",
+            "movement__created_by",
+            "product",
+            "origin",
+        )
+        .order_by("-movement__created_at", "product__code")
+    )
+
+    installer_id = request.GET.get("installer", "")
+    product_id = request.GET.get("product", "")
+    location_id = request.GET.get("location", "")
+
+    date_from = parse_date(request.GET.get("date_from", ""))
+    date_to = parse_date(request.GET.get("date_to", ""))
+
+    try:
+        installer_pk = int(installer_id)
+    except (ValueError, TypeError):
+        installer_pk = None
+
+    try:
+        product_pk = UUID(product_id)
+    except (ValueError, TypeError, AttributeError):
+        product_pk = None
+
+    try:
+        location_pk = UUID(location_id)
+    except (ValueError, TypeError, AttributeError):
+        location_pk = None
+
+    if installer_pk is not None:
+        lines = lines.filter(movement__created_by_id=installer_pk)
+
+    if product_pk is not None:
+        lines = lines.filter(product_id=product_pk)
+
+    if location_pk is not None:
+        lines = lines.filter(origin_id=location_pk)
+
+    if date_from:
+        lines = lines.filter(
+            movement__created_at__date__gte=date_from
+        )
+
+    if date_to:
+        lines = lines.filter(
+            movement__created_at__date__lte=date_to
+        )
+
+    return lines
+
+
+@login_required(login_url="login")
+@permission_required("web.view_stock", raise_exception=True)
+def pickup_list(request):
+    User = get_user_model()
+
+    pickup_movements = Movement.objects.filter(
+        source=Movement.Source.INSTALLER_PICKUP,
+        movement_type=Movement.Type.EXIT,
+    )
+
+    installers = (
+        User.objects
+        .filter(inventory_movements__in=pickup_movements)
+        .distinct()
+        .order_by("username")
+    )
+
+    products = (
+        Product.objects
+        .filter(movement_lines__movement__in=pickup_movements)
+        .distinct()
+        .order_by("code")
+    )
+
+    locations = (
+        Location.objects
+        .filter(movement_origins__movement__in=pickup_movements)
+        .distinct()
+        .order_by("code")
+    )
+
+    pickup_lines = get_pickup_lines(request)
+
+    context = {
+        "pickup_lines": pickup_lines,
+        "pickup_count": pickup_lines.count(),
+        "installers": installers,
+        "products": products,
+        "locations": locations,
+        "selected_installer": request.GET.get("installer", ""),
+        "selected_product": request.GET.get("product", ""),
+        "selected_location": request.GET.get("location", ""),
+        "date_from": request.GET.get("date_from", ""),
+        "date_to": request.GET.get("date_to", ""),
+    }
+
+    return render(
+        request,
+        "management/pickups/pickup_list.html",
+        context,
+    )
+
+
+@login_required(login_url="login")
+@permission_required("web.view_stock", raise_exception=True)
+def pickup_export(request):
+    pickup_lines = get_pickup_lines(request)
+
+    response = HttpResponse(
+        content_type="text/csv; charset=utf-8"
+    )
+    response["Content-Disposition"] = (
+        'attachment; filename="recogidas.csv"'
+    )
+
+    response.write("\ufeff")
+
+    writer = csv.writer(response, delimiter=";")
+
+    writer.writerow([
+        "Fecha y hora",
+        "Instalador",
+        "Código de producto",
+        "Descripción del producto",
+        "Cantidad",
+        "Código de localización",
+        "Localización",
+    ])
+
+    for line in pickup_lines:
+        created_at = timezone.localtime(
+            line.movement.created_at
+        )
+
+        writer.writerow([
+            created_at.strftime("%d/%m/%Y %H:%M"),
+            line.movement.created_by.username,
+            line.product.code,
+            line.product.description,
+            line.quantity,
+            line.origin.code if line.origin_id else "",
+            line.origin.description if line.origin_id else "",
+        ])
+
+    return response

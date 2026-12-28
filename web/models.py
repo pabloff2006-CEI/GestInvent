@@ -185,6 +185,10 @@ class Movement(models.Model):
         TRANSFER = "TRANSFER", "Traslado"
         ADJUSTMENT = "ADJUSTMENT", "Ajuste"
 
+    class Source(models.TextChoices):
+        MANUAL = "MANUAL", "Movimiento manual"
+        INSTALLER_PICKUP = "INSTALLER_PICKUP", "Recogida de instalador"
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -194,6 +198,12 @@ class Movement(models.Model):
     movement_type = models.CharField(
         max_length=12,
         choices=Type.choices
+    )
+
+    source = models.CharField(
+        max_length=20,
+        choices=Source.choices,
+        default=Source.MANUAL
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
