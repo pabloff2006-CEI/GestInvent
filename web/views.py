@@ -7,14 +7,13 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 from django.db.models import Count, F, Prefetch, Sum, Q
 from django.contrib.auth import get_user_model
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.contrib.auth.views import LoginView
-from django.contrib.auth.decorators import user_passes_test
 from django.urls import reverse
 
 from .forms import (
@@ -835,8 +834,10 @@ def is_installer(user):
 
 
 @login_required(login_url="login")
-@user_passes_test(is_installer, raise_exception=True)
 def installer_home(request):
+
+    if not request.user.groups.filter(name="Instalador").exists():
+        return redirect("dashboard")
 
     search_query = request.GET.get("q", "").strip()
 
@@ -885,3 +886,69 @@ def installer_home(request):
         "installer/installer_home.html",
         context,
     )
+
+@login_required(login_url="login")
+@require_POST
+def installer_pickup(request, product_id):
+
+    if not request.user.groups.filter(name="Instalador").exists():
+        return redirect("dashboard")
+
+    product = get_object_or_404(
+        Product,
+        pk=product_id,
+    )
+
+    location_id = request.POST.get("location_id")
+    quantity_value = request.POST.get("quantity")
+
+    try:
+        quantity = int(quantity_value)
+
+        if quantity < 1:
+            raise ValidationError(
+                "La cantidad debe ser superior a cero."
+            )
+
+        stock = get_object_or_404(
+            Stock,
+            product=product,
+            location_id=location_id,
+            quantity__gt=0,
+        )
+
+        movement = Movement(
+            movement_type=Movement.Type.EXIT,
+            source=Movement.Source.INSTALLER_PICKUP,
+            created_by=request.user,
+        )
+
+        line = MovementLine(
+            product=product,
+            quantity=quantity,
+            origin=stock.location,
+        )
+
+        register_movement(
+            movement=movement,
+            lines=[line],
+        )
+
+        messages.success(
+            request,
+            f"Has recogido {quantity} unidad(es) de {product.description}."
+        )
+
+    except ValueError:
+        messages.error(
+            request,
+            "Introduce una cantidad válida."
+        )
+
+    except ValidationError as error:
+        messages.error(
+            request,
+            error.messages[0]
+        )
+
+    return redirect("installer_home")

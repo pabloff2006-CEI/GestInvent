@@ -1,0 +1,256 @@
+
+{% extends "installer/base_installer.html" %}
+
+{% block installer_title %}Productos | GestInvent{% endblock %}
+
+{% block installer_content %}
+
+<section class="installer-products">
+
+    <header class="installer-products__header">
+        <div class="installer-products__heading">
+            <span class="installer-products__eyebrow">
+                ÁREA DE INSTALADOR
+            </span>
+
+            <h1 class="installer-products__title">
+                Productos
+            </h1>
+
+            <p class="installer-products__description">
+                Busca un producto y consulta dónde está almacenado
+                y cuántas unidades tienes disponibles.
+            </p>
+        </div>
+    </header>
+
+    <form method="get" class="installer-search" role="search">
+
+        <div class="installer-search__field">
+            <label
+                for="installer-product-search"
+                class="installer-search__label"
+            >
+                Buscar productos
+            </label>
+
+            <input
+                type="search"
+                id="installer-product-search"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Código o descripción del producto"
+                class="installer-search__input"
+                autocomplete="off"
+            >
+        </div>
+
+        <button type="submit" class="installer-search__button">
+            Buscar
+        </button>
+
+        {% if search_query %}
+            <a
+                href="{% url 'installer_home' %}"
+                class="installer-search__clear"
+            >
+                Limpiar búsqueda
+            </a>
+        {% endif %}
+
+    </form>
+
+    <div class="installer-products__summary">
+
+        <h2 class="installer-products__section-title">
+            Productos disponibles
+        </h2>
+
+        <span class="installer-products__count">
+            {{ product_count }}
+            {% if product_count == 1 %}
+                producto
+            {% else %}
+                productos
+            {% endif %}
+        </span>
+
+    </div>
+
+    {% if products %}
+
+        <div class="installer-products__list">
+
+            {% for product in products %}
+
+                <details class="installer-product">
+
+                    <summary class="installer-product__header">
+
+                        <div class="installer-product__information">
+
+                            <span class="installer-product__code">
+                                {{ product.code }}
+                            </span>
+
+                            <h3 class="installer-product__name">
+                                {{ product.description }}
+                            </h3>
+
+                        </div>
+
+                        <div class="installer-product__availability">
+
+                            <strong>
+                                {{ product.total_available }}
+                            </strong>
+
+                            <span>
+                                {% if product.total_available == 1 %}
+                                    unidad disponible
+                                {% else %}
+                                    unidades disponibles
+                                {% endif %}
+                            </span>
+
+                        </div>
+
+                    </summary>
+
+                    <div class="installer-product__locations">
+
+                        <h4 class="installer-product__locations-title">
+                            Localizaciones
+                        </h4>
+
+                        {% for stock in product.available_stock %}
+
+                            <div class="installer-product__location">
+
+                                <div class="installer-product__location-information">
+
+                                    <span class="installer-product__location-code">
+                                        {{ stock.location.code }}
+                                    </span>
+
+                                    <span class="installer-product__location-description">
+
+                                        {% if stock.location.parent %}
+                                            {{ stock.location.parent.description }}
+                                            /
+                                        {% endif %}
+
+                                        {{ stock.location.description }}
+
+                                    </span>
+
+                                </div>
+
+                                <strong class="installer-product__location-quantity">
+                                    {{ stock.quantity }}
+                                </strong>
+
+                                <form
+                                    method="post"
+                                    action="{% url 'installer_pickup' product.id %}"
+                                    class="installer-product__pickup-form"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="location_id"
+                                        value="{{ stock.location.id }}"
+                                    >
+
+                                    {% if search_query %}
+                                        <input
+                                            type="hidden"
+                                            name="q"
+                                            value="{{ search_query }}"
+                                        >
+                                    {% endif %}
+
+                                    {% if stock.quantity == 1 %}
+
+                                        <input
+                                            type="hidden"
+                                            name="quantity"
+                                            value="1"
+                                        >
+
+                                    {% else %}
+
+                                        <label
+                                            for="quantity-{{ product.id }}-{{ stock.location.id }}"
+                                            class="installer-product__pickup-label"
+                                        >
+                                            Cantidad
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="quantity-{{ product.id }}-{{ stock.location.id }}"
+                                            name="quantity"
+                                            min="1"
+                                            max="{{ stock.quantity }}"
+                                            value="1"
+                                            required
+                                            class="installer-product__pickup-input"
+                                        >
+
+                                    {% endif %}
+
+                                    <button
+                                        type="submit"
+                                        class="installer-product__pickup-button"
+                                    >
+                                        Recoger
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </details>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="installer-products__empty">
+
+            {% if search_query %}
+
+                <h3>No se han encontrado productos</h3>
+
+                <p>
+                    No hay productos disponibles que coincidan
+                    con tu búsqueda.
+                </p>
+
+            {% else %}
+
+                <h3>No hay productos disponibles</h3>
+
+                <p>
+                    Actualmente no hay existencias disponibles
+                    en el almacén.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

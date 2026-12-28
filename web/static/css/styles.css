@@ -6094,3 +6094,550 @@ input:focus-visible {
         padding: 45px 20px;
     }
 }
+
+
+/* =========================================
+   ÁREA DEL INSTALADOR
+========================================= */
+
+.installer-page {
+    min-height: 100vh;
+    background-color: var(--color-light-gray);
+}
+
+.installer-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* CABECERA */
+
+.installer-header {
+    width: calc(100% - 40px);
+    max-width: var(--container-width);
+    min-height: 68px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.installer-header__brand {
+    color: var(--color-black);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    text-decoration: none;
+}
+
+.installer-header__brand span {
+    color: var(--blue-300);
+}
+
+/* CUENTA Y MENÚ */
+
+.installer-account {
+    position: relative;
+}
+
+.installer-account__trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--color-black);
+    font: inherit;
+}
+
+.installer-account__trigger::-webkit-details-marker {
+    display: none;
+}
+
+.installer-account__trigger::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 1px solid var(--color-gray);
+    border-bottom: 1px solid var(--color-gray);
+    transform: rotate(45deg);
+    margin: -4px 2px 0 2px;
+}
+
+.installer-account__initial {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-black);
+    color: var(--color-white);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.installer-account__username {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.installer-account__menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 10;
+    width: 220px;
+    padding: 16px;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+}
+
+.installer-account__information {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-bottom: 14px;
+}
+
+.installer-account__information span,
+.installer-account__information small {
+    color: var(--color-gray);
+    font-size: 12px;
+}
+
+.installer-account__information strong {
+    color: var(--color-black);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.installer-account__logout {
+    width: 100%;
+    padding: 10px 0 0;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    background: none;
+    color: var(--color-black);
+    text-align: left;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.installer-account__logout:hover {
+    color: var(--blue-300);
+}
+
+/* CONTENIDO */
+
+.installer-content {
+    width: calc(100% - 40px);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 42px 0 64px;
+}
+
+.installer-products__header {
+    margin-bottom: 28px;
+}
+
+.installer-products__eyebrow {
+    color: var(--color-gray);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+}
+
+.installer-products__title {
+    margin: 8px 0;
+    color: var(--color-black);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.installer-products__description {
+    max-width: 580px;
+    margin: 0;
+    color: var(--color-gray);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* BUSCADOR */
+
+.installer-search {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 34px;
+    padding: 20px;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+}
+
+.installer-search__field {
+    flex: 1;
+    min-width: 0;
+}
+
+.installer-search__label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--color-black);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.installer-search__input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-white);
+    color: var(--color-black);
+    font-family: var(--font-main);
+    font-size: 14px;
+}
+
+.installer-search__input:focus {
+    outline: 2px solid var(--blue-300);
+    outline-offset: 1px;
+}
+
+.installer-search__button {
+    min-height: 44px;
+    padding: 0 22px;
+    border: 1px solid var(--color-black);
+    background-color: var(--color-black);
+    color: var(--color-white);
+    font-family: var(--font-main);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.installer-search__button:hover {
+    background-color: var(--blue-400);
+    border-color: var(--blue-400);
+}
+
+.installer-search__clear {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    color: var(--color-gray);
+    font-size: 12px;
+    text-decoration: underline;
+}
+
+/* RESUMEN */
+
+.installer-products__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.installer-products__section-title {
+    margin: 0;
+    color: var(--color-black);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.installer-products__count {
+    color: var(--color-gray);
+    font-size: 12px;
+}
+
+/* LISTADO DE PRODUCTOS */
+
+.installer-products__list {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 340px), 1fr)
+    );
+    gap: 16px;
+}
+
+.installer-product {
+    min-width: 0;
+    padding: 20px;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+}
+
+/* CABECERA DESPLEGABLE DEL PRODUCTO */
+
+.installer-product__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-border);
+    cursor: pointer;
+    list-style: none;
+}
+
+.installer-product__header::-webkit-details-marker {
+    display: none;
+}
+
+.installer-product__header::marker {
+    content: "";
+}
+
+.installer-product__header:focus-visible {
+    outline: 2px solid var(--blue-300);
+    outline-offset: 4px;
+}
+
+.installer-product__information {
+    min-width: 0;
+}
+
+.installer-product__code {
+    color: var(--color-gray);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+.installer-product__name {
+    margin: 7px 0 0;
+    color: var(--color-black);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.installer-product__availability {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+}
+
+.installer-product__availability strong {
+    color: var(--blue-300);
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.installer-product__availability span {
+    color: var(--color-gray);
+    font-size: 10px;
+    text-align: right;
+}
+
+/* LOCALIZACIONES Y RECOGIDAS */
+
+.installer-product__locations {
+    padding-top: 16px;
+}
+
+.installer-product__locations-title {
+    margin: 0 0 10px;
+    color: var(--color-gray);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.installer-product__location {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 65px 190px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.installer-product__location:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.installer-product__location-information {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.installer-product__location-code {
+    color: var(--color-black);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.installer-product__location-description {
+    color: var(--color-gray);
+    font-size: 11px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.installer-product__location-quantity {
+    justify-self: center;
+    color: var(--color-black);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* FORMULARIO DE RECOGIDA */
+
+.installer-product__pickup-form {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.installer-product__pickup-label {
+    color: var(--color-gray);
+    font-size: 12px;
+}
+
+.installer-product__pickup-input {
+    width: 52px;
+    min-height: 32px;
+    padding: 5px;
+    border: 1px solid var(--color-border);
+    border-radius: 0;
+    background: var(--color-white);
+    color: var(--color-black);
+    font: inherit;
+}
+
+.installer-product__pickup-button {
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid var(--color-black);
+    border-radius: 0;
+    background: var(--color-black);
+    color: var(--color-white);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.installer-product__pickup-button:hover {
+    background: var(--blue-400);
+    border-color: var(--blue-400);
+}
+
+/* ESTADO VACÍO */
+
+.installer-products__empty {
+    padding: 44px 20px;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    text-align: center;
+}
+
+.installer-products__empty h3 {
+    margin: 0 0 8px;
+    color: var(--color-black);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.installer-products__empty p {
+    margin: 0;
+    color: var(--color-gray);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* MENSAJES */
+
+.installer-messages {
+    margin-bottom: 20px;
+}
+
+.installer-messages__item {
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-white);
+    color: var(--color-black);
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .installer-header {
+        min-height: 60px;
+    }
+
+    .installer-header__brand {
+        font-size: 17px;
+    }
+
+    .installer-account__username {
+        display: none;
+    }
+
+    .installer-content {
+        padding-top: 30px;
+    }
+
+    .installer-products__title {
+        font-size: 26px;
+    }
+
+    .installer-search {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+    }
+
+    .installer-search__button {
+        width: 100%;
+    }
+
+    .installer-search__clear {
+        justify-content: center;
+        min-height: 28px;
+    }
+
+    .installer-product {
+        padding: 16px;
+    }
+
+    .installer-product__header {
+        gap: 10px;
+    }
+
+    .installer-product__availability strong {
+        font-size: 21px;
+    }
+
+    .installer-product__location {
+        grid-template-columns: minmax(0, 1fr) 55px;
+        gap: 8px;
+    }
+
+    .installer-product__location-quantity {
+        justify-self: end;
+    }
+
+    .installer-product__pickup-form {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        margin-top: 4px;
+    }
+}

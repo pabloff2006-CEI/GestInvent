@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% block installer_title %}GestInvent | Instalador{% endblock %}{% endblock %}
+
+{% block body_class %}installer-page{% endblock %}
+
+{% block page_content %}
+
+<div class="installer-layout">
+
+    <header class="installer-header">
+
+        <a
+            href="{% url 'installer_home' %}"
+            class="installer-header__brand"
+        >
+            GESTINVENT<span>.</span>
+        </a>
+
+        <details class="installer-account">
+
+            <summary
+                class="installer-account__trigger"
+                aria-label="Abrir menú de usuario"
+            >
+                <span class="installer-account__initial">
+                    {{ request.user.username|first|upper }}
+                </span>
+
+                <span class="installer-account__username">
+                    {{ request.user.username }}
+                </span>
+            </summary>
+
+            <div class="installer-account__menu">
+
+                <div class="installer-account__information">
+                    <span>Sesión iniciada como</span>
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Instalador</small>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="installer-account__logout"
+                    >
+                        Cerrar sesión
+                    </button>
+                </form>
+
+            </div>
+
+        </details>
+
+    </header>
+
+    <main class="installer-content">
+
+        {% if messages %}
+            <div class="installer-messages" aria-live="polite">
+                {% for message in messages %}
+                    <div class="installer-messages__item">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block installer_content %}{% endblock %}
+
+    </main>
+
+</div>
+
+{% endblock %}

@@ -163,4 +163,16 @@ urlpatterns = [
     #################################
     path("recogidas/", views.pickup_list, name="pickup_list"),
     path("recogidas/exportar/", views.pickup_export, name="pickup_export"),
+
+
+    ##################################
+    #           INSTALADOR           #
+    ##################################
+    
+    path(
+        "instalador/recoger/<uuid:product_id>/",
+        views.installer_pickup,
+        name="installer_pickup",
+    ),
+
 ]
