@@ -29,7 +29,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 #ALLOWED_HOSTS = []
 
-SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+SECRET_KEY = "PEGA_AQUI_TU_CLAVE_ANTERIOR"
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() == "true"
 
