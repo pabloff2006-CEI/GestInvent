@@ -8,11 +8,14 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
 from django.views.decorators.http import require_http_methods
-from django.db.models import Count, F, Prefetch, Sum
+from django.db.models import Count, F, Prefetch, Sum, Q
 from django.contrib.auth import get_user_model
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from django.contrib.auth.views import LoginView
+from django.contrib.auth.decorators import user_passes_test
+from django.urls import reverse
 
 from .forms import (
     ProductForm,
@@ -46,6 +49,26 @@ from .exports import (
     export_movements_csv,
 )
 
+class RoleBasedLoginView(LoginView):
+
+    def get_success_url(self):
+
+        redirect_to = self.get_redirect_url()
+
+        if redirect_to:
+            return redirect_to
+
+        if self.request.user.groups.filter(
+            name="Instalador"
+        ).exists():
+            return reverse("installer_home")
+
+        if self.request.user.groups.filter(
+            name="Gestor"
+        ).exists():
+            return reverse("dashboard")
+
+        return reverse("landing")
 
 def landing(request):
     return render(request, "landing/landing.html")
@@ -805,3 +828,60 @@ def pickup_export(request):
         ])
 
     return response
+
+
+def is_installer(user):
+    return user.groups.filter(name="Instalador").exists()
+
+
+@login_required(login_url="login")
+@user_passes_test(is_installer, raise_exception=True)
+def installer_home(request):
+
+    search_query = request.GET.get("q", "").strip()
+
+    available_stock = (
+        Stock.objects
+        .filter(quantity__gt=0)
+        .select_related(
+            "location",
+            "location__parent",
+        )
+        .order_by("location__code")
+    )
+
+    products = (
+        Product.objects
+        .filter(stock_entries__quantity__gt=0)
+        .annotate(
+            total_available=Sum("stock_entries__quantity")
+        )
+        .prefetch_related(
+            Prefetch(
+                "stock_entries",
+                queryset=available_stock,
+                to_attr="available_stock",
+            )
+        )
+        .order_by("code")
+    )
+
+    if search_query:
+        products = products.filter(
+            Q(code__icontains=search_query)
+            | Q(description__icontains=search_query)
+        )
+
+    products = list(products)
+
+    context = {
+        "products": products,
+        "search_query": search_query,
+        "product_count": len(products),
+    }
+
+    return render(
+        request,
+        "installer/installer_home.html",
+        context,
+    )

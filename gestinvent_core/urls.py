@@ -28,7 +28,7 @@ urlpatterns = [
 
     path(
         "login/",
-        auth_views.LoginView.as_view(
+        views.RoleBasedLoginView.as_view(
             template_name="authentication/login.html",
             redirect_authenticated_user=True,
         ),
@@ -42,6 +42,12 @@ urlpatterns = [
     ),
 
     path("dashboard/", views.dashboard, name="dashboard"),
+
+    path(
+        "instalador/",
+        views.installer_home,
+        name="installer_home",
+    ),
 
     ################################
     #          PRODUCTOS           #
