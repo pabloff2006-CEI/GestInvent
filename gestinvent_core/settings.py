@@ -179,3 +179,71 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "landing"
+
+
+# =========================================
+# LOGGING
+# =========================================
+
+LOG_DIR = BASE_DIR / "logs"
+
+# El archivo de logs se utiliza en desarrollo local.
+# Si no lo podemos ver por terminal de docker
+if DEBUG:
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+LOG_HANDLERS = ["console"]
+
+LOGGING_HANDLERS = {
+    "console": {
+        "class": "logging.StreamHandler",
+        "formatter": "standard",
+    },
+}
+
+if DEBUG:
+    LOG_HANDLERS.append("file")
+
+    LOGGING_HANDLERS["file"] = {
+        "class": "logging.handlers.RotatingFileHandler",
+        "filename": LOG_DIR / "gestinvent.log",
+        "maxBytes": 5 * 1024 * 1024,
+        "backupCount": 5,
+        "encoding": "utf-8",
+        "formatter": "standard",
+    }
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+
+    "formatters": {
+        "standard": {
+            "format": "{asctime} | {levelname} | {name} | {message}",
+            "style": "{",
+            "datefmt": "%d/%m/%Y %H:%M:%S",
+        },
+    },
+
+    "handlers": LOGGING_HANDLERS,
+
+    "loggers": {
+        "web": {
+            "handlers": LOG_HANDLERS,
+            "level": "INFO",
+            "propagate": False,
+        },
+
+        "django.request": {
+            "handlers": LOG_HANDLERS,
+            "level": "ERROR",
+            "propagate": False,
+        },
+
+        "django.security": {
+            "handlers": LOG_HANDLERS,
+            "level": "WARNING",
+            "propagate": False,
+        },
+    },
+}

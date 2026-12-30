@@ -1,6 +1,7 @@
 
 import csv
 from uuid import UUID
+import logging
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
@@ -48,8 +49,30 @@ from .exports import (
     export_movements_csv,
 )
 
-class RoleBasedLoginView(LoginView):
+logger = logging.getLogger(__name__)
 
+class RoleBasedLoginView(LoginView):
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        logger.info(
+            "Inicio de sesión correcto | usuario=%s",
+            self.request.user.get_username()
+        )
+
+        return response
+
+
+    def form_invalid(self, form):
+        username = self.request.POST.get("username", "")
+
+        logger.warning(
+            "Inicio de sesión fallido | usuario=%s",
+            username or "(no indicado)"
+        )
+
+        return super().form_invalid(form)
+    
     def get_success_url(self):
 
         redirect_to = self.get_redirect_url()
@@ -541,6 +564,17 @@ def movement_create(request):
                 )
 
             except ValidationError as error:
+
+                logger.warning(
+                    "Movimiento rechazado | usuario=%s | tipo=%s | motivo=%s",
+                    request.user.get_username(),
+                    movement_form.cleaned_data.get(
+                        "movement_type",
+                        "desconocido"
+                    ),
+                    "; ".join(error.messages)
+                )
+
                 movement_form.add_error(None, error)
 
                 # El servicio puede haber asignado identificadores

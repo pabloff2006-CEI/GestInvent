@@ -1,5 +1,11 @@
+
+import logging
+
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
+
+
+logger = logging.getLogger(__name__)
 
 
 class RoleAccessMiddleware:
@@ -33,7 +39,16 @@ class RoleAccessMiddleware:
         is_manager = "Gestor" in user_groups
         is_installer = "Instalador" in user_groups
 
+        username = request.user.get_username()
+
         if path.startswith("admin/") and is_installer:
+
+            logger.warning(
+                "Acceso denegado | usuario=%s | ruta=%s | motivo=acceso al administrador",
+                username,
+                path
+            )
+
             return HttpResponseForbidden(
                 "No tienes permiso para acceder a esta sección."
             )
@@ -45,6 +60,12 @@ class RoleAccessMiddleware:
 
             if is_manager:
                 return redirect("dashboard")
+
+            logger.warning(
+                "Acceso denegado | usuario=%s | ruta=%s | motivo=rol no autorizado",
+                username,
+                path
+            )
 
             return HttpResponseForbidden(
                 "No tienes un rol autorizado para acceder."
@@ -59,7 +80,20 @@ class RoleAccessMiddleware:
                 return self.get_response(request)
 
             if is_installer:
+
+                logger.warning(
+                    "Acceso denegado | usuario=%s | ruta=%s | motivo=instalador intenta acceder a gestión",
+                    username,
+                    path
+                )
+
                 return redirect("installer_home")
+
+            logger.warning(
+                "Acceso denegado | usuario=%s | ruta=%s | motivo=rol no autorizado",
+                username,
+                path
+            )
 
             return HttpResponseForbidden(
                 "No tienes un rol autorizado para acceder."

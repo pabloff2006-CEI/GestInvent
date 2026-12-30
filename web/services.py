@@ -2,9 +2,11 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
+import logging
 
 from .models import Movement, MovementLine, Stock
 
+logger = logging.getLogger(__name__)
 
 @transaction.atomic
 def register_movement(*, movement, lines):
@@ -119,5 +121,59 @@ def register_movement(*, movement, lines):
             update_fields.append("date_last_count")
 
         stock.save(update_fields=update_fields)
+
+    # #########################################
+    #             REGISTRO DE LOGS            #
+    # #########################################
+
+    movement_id = str(movement.pk)
+    movement_type = movement.get_movement_type_display()
+
+    username = (
+        movement.created_by.get_username()
+        if movement.created_by
+        else "desconocido"
+    )
+
+    line_details = [
+        f"{line.product.code} x {line.quantity}"
+        for line in lines
+    ]
+
+    pickup_details = []
+
+    if movement.source == Movement.Source.INSTALLER_PICKUP:
+        for line in lines:
+            pickup_details.append({
+                "product": line.product.code,
+                "quantity": line.quantity,
+                "location": (
+                    line.origin.code
+                    if line.origin_id
+                    else "desconocida"
+                ),
+            })
+
+    def write_movement_logs():
+
+        logger.info(
+            "Movimiento registrado | id=%s | tipo=%s | usuario=%s | productos=%s",
+            movement_id,
+            movement_type,
+            username,
+            ", ".join(line_details)
+        )
+
+        for pickup in pickup_details:
+            logger.info(
+                "Recogida de instalador | usuario=%s | producto=%s | cantidad=%s | localizacion=%s | movimiento=%s",
+                username,
+                pickup["product"],
+                pickup["quantity"],
+                pickup["location"],
+                movement_id
+            )
+
+    transaction.on_commit(write_movement_logs)
 
     return movement
