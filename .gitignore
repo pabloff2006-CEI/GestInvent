@@ -20,5 +20,3 @@ media/
 # IDE
 .idea/
 .vscode/
-
-logs/

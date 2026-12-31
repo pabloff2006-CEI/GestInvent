@@ -1,0 +1,3 @@
+30/12/2026 19:03:03 | WARNING | web.views | Inicio de sesión fallido | usuario=root
+30/12/2026 19:03:10 | INFO | web.views | Inicio de sesión correcto | usuario=root
+30/12/2026 19:03:33 | INFO | web.services | Movimiento registrado | id=d3b2bee4-28ce-4200-909e-b4a19857c518 | tipo=Entrada | usuario=root | productos=prueba x 1
