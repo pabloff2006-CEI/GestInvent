@@ -1,3 +1,6 @@
+
+"""Modelos que representan los datos y las relaciones del inventario."""
+
 import uuid
 from decimal import Decimal
 from django.db import models
@@ -7,6 +10,8 @@ from django.core.validators import MinValueValidator
 
 
 class Provider(models.Model):
+    """Representa un proveedor de productos."""
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -21,10 +26,13 @@ class Provider(models.Model):
     name = models.CharField(max_length=150)
 
     def __str__(self):
+        """Devuelve el nombre del proveedor."""
         return self.name
 
 
 class Location(models.Model):
+    """Representa una localización dentro de la estructura del almacén."""
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -52,9 +60,11 @@ class Location(models.Model):
     )
 
     def __str__(self):
+        """Devuelve la descripción de la localización."""
         return self.description
 
     def clean(self):
+        """Valida la jerarquía y las dependencias de la localización."""
         super().clean()
 
         if not self.parent_id:
@@ -82,6 +92,8 @@ class Location(models.Model):
 
 
 class Product(models.Model):
+    """Representa un producto del inventario."""
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -129,10 +141,13 @@ class Product(models.Model):
     )
 
     def __str__(self):
+        """Devuelve el código y la descripción del producto."""
         return f"{self.code} - {self.description}"
 
 
 class Stock(models.Model):
+    """Representa las existencias de un producto en una localización."""
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -156,6 +171,8 @@ class Stock(models.Model):
     )
 
     class Meta:
+        """Define las restricciones del modelo de existencias."""
+
         constraints = [
             models.UniqueConstraint(
                 fields=["product", "location"],
@@ -164,9 +181,11 @@ class Stock(models.Model):
         ]
 
     def __str__(self):
+        """Devuelve el producto, la localización y su cantidad."""
         return f"{self.product} - {self.location}: {self.quantity}"
 
     def clean(self):
+        """Valida que las existencias pertenezcan a una localización final."""
         super().clean()
 
         if self.location_id and self.location.children.exists():
@@ -178,14 +197,19 @@ class Stock(models.Model):
 ## Entidades para comenzar la gestion del almacen
 
 class Movement(models.Model):
+    """Representa la cabecera de un movimiento de inventario."""
 
     class Type(models.TextChoices):
+        """Define los tipos de movimiento de inventario."""
+
         ENTRY = "ENTRY", "Entrada"
         EXIT = "EXIT", "Salida"
         TRANSFER = "TRANSFER", "Traslado"
         ADJUSTMENT = "ADJUSTMENT", "Ajuste"
 
     class Source(models.TextChoices):
+        """Define el origen de un movimiento de inventario."""
+
         MANUAL = "MANUAL", "Movimiento manual"
         INSTALLER_PICKUP = "INSTALLER_PICKUP", "Recogida de instalador"
 
@@ -219,15 +243,21 @@ class Movement(models.Model):
     )
 
     class Meta:
+        """Define el orden de consulta de los movimientos."""
+
         ordering = ["-created_at"]
 
     def __str__(self):
+        """Devuelve el tipo y la fecha del movimiento."""
         return f"{self.get_movement_type_display()} - {self.created_at}"
 
 
 class MovementLine(models.Model):
+    """Representa un producto y su cantidad dentro de un movimiento."""
 
     class AdjustmentDirection(models.TextChoices):
+        """Define las direcciones posibles de un ajuste de existencias."""
+
         INCREASE = "INCREASE", "Aumento"
         DECREASE = "DECREASE", "Disminución"
 
@@ -284,6 +314,8 @@ class MovementLine(models.Model):
     )
 
     class Meta:
+        """Define el orden y las restricciones de las líneas de movimiento."""
+
         ordering = ["product__code"]
         constraints = [
             models.CheckConstraint(
@@ -293,9 +325,11 @@ class MovementLine(models.Model):
         ]
 
     def __str__(self):
+        """Devuelve el producto y la cantidad de la línea."""
         return f"{self.product} - {self.quantity}"
 
     def clean(self):
+        """Valida las localizaciones y los datos según el tipo de movimiento."""
         super().clean()
 
         try:

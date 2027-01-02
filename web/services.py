@@ -1,4 +1,6 @@
 
+"""Servicios para gestionar los movimientos y las existencias del inventario."""
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -10,9 +12,18 @@ logger = logging.getLogger(__name__)
 
 @transaction.atomic
 def register_movement(*, movement, lines):
-    """
-    Registra un movimiento y actualiza las existencias
-    dentro de una única transacción.
+    """Registra un movimiento y actualiza las existencias de forma atómica.
+
+    Args:
+        movement: Movimiento que se va a registrar.
+        lines: Líneas de productos que componen el movimiento.
+
+    Returns:
+        Movement: Movimiento registrado correctamente.
+
+    Raises:
+        ValidationError: Si el movimiento o sus líneas no son válidos, no
+            contiene productos o no existen existencias suficientes.
     """
 
     if not movement._state.adding:

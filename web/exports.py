@@ -1,4 +1,6 @@
 
+"""Genera archivos CSV con los datos del inventario y sus movimientos."""
+
 import csv
 
 from django.http import HttpResponse
@@ -14,6 +16,8 @@ from .models import (
 
 
 def create_csv_response(filename, headers):
+    """Crea una respuesta CSV preparada para su descarga."""
+
     response = HttpResponse(
         content_type="text/csv; charset=utf-8"
     )
@@ -37,10 +41,7 @@ def create_csv_response(filename, headers):
 
 
 def safe_csv_row(writer, values):
-    """
-    Evita que los textos introducidos por usuarios
-    puedan interpretarse como fórmulas al abrir el CSV.
-    """
+    """Protege los valores de texto frente a la inyección de fórmulas CSV."""
 
     safe_values = []
 
@@ -55,6 +56,8 @@ def safe_csv_row(writer, values):
 
 
 def decimal_csv(value):
+    """Convierte un valor decimal al formato utilizado en los archivos CSV."""
+
     if value is None:
         return ""
 
@@ -62,6 +65,8 @@ def decimal_csv(value):
 
 
 def export_products_csv():
+    """Exporta los productos y sus datos económicos a un archivo CSV."""
+
     response, writer = create_csv_response(
         "productos.csv",
         [
@@ -98,6 +103,8 @@ def export_products_csv():
 
 
 def export_providers_csv():
+    """Exporta los proveedores y sus datos identificativos a un archivo CSV."""
+
     response, writer = create_csv_response(
         "proveedores.csv",
         [
@@ -118,6 +125,8 @@ def export_providers_csv():
 
 
 def export_locations_csv():
+    """Exporta las localizaciones y sus relaciones jerárquicas a un archivo CSV."""
+
     response, writer = create_csv_response(
         "localizaciones.csv",
         [
@@ -146,6 +155,8 @@ def export_locations_csv():
 
 
 def export_stock_csv():
+    """Exporta las existencias y sus datos asociados a un archivo CSV."""
+
     response, writer = create_csv_response(
         "stock.csv",
         [
@@ -183,6 +194,8 @@ def export_stock_csv():
 
 
 def export_movements_csv():
+    """Exporta los movimientos y sus líneas de producto a un archivo CSV."""
+
     response, writer = create_csv_response(
         "movimientos.csv",
         [

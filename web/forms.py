@@ -1,4 +1,6 @@
 
+"""Formularios para gestionar y validar los datos del inventario."""
+
 from decimal import Decimal, ROUND_HALF_UP
 
 from django import forms
@@ -15,8 +17,11 @@ from .models import (
 
 
 class ProductForm(forms.ModelForm):
+    """Formulario para crear y editar productos."""
 
     class Meta:
+        """Define los campos y widgets del formulario de productos."""
+
         model = Product
         fields = [
             "code",
@@ -64,6 +69,7 @@ class ProductForm(forms.ModelForm):
         }
 
     def clean(self):
+        """Calcula y valida los precios y porcentajes del producto."""
         cleaned_data = super().clean()
 
         cost = cleaned_data.get("cost_price")
@@ -116,6 +122,7 @@ class ProductForm(forms.ModelForm):
         return cleaned_data
 
     def save(self, commit=True):
+        """Guarda el producto y su porcentaje de rentabilidad."""
         product = super().save(commit=False)
 
         product.profitability = self.cleaned_data.get("profitability")
@@ -128,6 +135,7 @@ class ProductForm(forms.ModelForm):
 
 
 class ProductDeleteForm(forms.Form):
+    """Formulario para confirmar la eliminación de un producto."""
 
     confirmation = forms.CharField(
         label="Descripción del producto",
@@ -140,10 +148,12 @@ class ProductDeleteForm(forms.Form):
     )
 
     def __init__(self, *args, product, **kwargs):
+        """Inicializa el formulario con el producto que se eliminará."""
         self.product = product
         super().__init__(*args, **kwargs)
 
     def clean_confirmation(self):
+        """Comprueba que la descripción introducida coincide con el producto."""
         confirmation = self.cleaned_data["confirmation"].strip()
 
         if confirmation != self.product.description:
@@ -155,8 +165,11 @@ class ProductDeleteForm(forms.Form):
 
 
 class ProviderForm(forms.ModelForm):
+    """Formulario para crear y editar proveedores."""
 
     class Meta:
+        """Define los campos y widgets del formulario de proveedores."""
+
         model = Provider
         fields = [
             "code_factusol",
@@ -179,6 +192,7 @@ class ProviderForm(forms.ModelForm):
 
 
 class ProviderDeleteForm(forms.Form):
+    """Formulario para confirmar la eliminación de un proveedor."""
 
     confirmation = forms.CharField(
         label="Nombre del proveedor",
@@ -191,10 +205,12 @@ class ProviderDeleteForm(forms.Form):
     )
 
     def __init__(self, *args, provider, **kwargs):
+        """Inicializa el formulario con el proveedor que se eliminará."""
         self.provider = provider
         super().__init__(*args, **kwargs)
 
     def clean_confirmation(self):
+        """Comprueba que el nombre introducido coincide con el proveedor."""
         confirmation = self.cleaned_data["confirmation"].strip()
 
         if confirmation != self.provider.name:
@@ -206,8 +222,11 @@ class ProviderDeleteForm(forms.Form):
 
 
 class LocationForm(forms.ModelForm):
+    """Formulario para crear y editar localizaciones."""
 
     class Meta:
+        """Define los campos y widgets del formulario de localizaciones."""
+
         model = Location
         fields = ["code", "description", "parent"]
         labels = {
@@ -230,6 +249,7 @@ class LocationForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Configura las localizaciones padre disponibles para el formulario."""
         super().__init__(*args, **kwargs)
 
         self.fields["parent"].queryset = Location.objects.order_by("code")
@@ -257,6 +277,7 @@ class LocationForm(forms.ModelForm):
 
 
 class LocationDeleteForm(forms.Form):
+    """Formulario para confirmar la eliminación de una localización."""
 
     confirmation = forms.CharField(
         label="Descripción de la localización",
@@ -269,10 +290,12 @@ class LocationDeleteForm(forms.Form):
     )
 
     def __init__(self, *args, location, **kwargs):
+        """Inicializa el formulario con la localización que se eliminará."""
         self.location = location
         super().__init__(*args, **kwargs)
 
     def clean_confirmation(self):
+        """Comprueba que la descripción introducida coincide con la localización."""
         confirmation = self.cleaned_data["confirmation"].strip()
 
         if confirmation != self.location.description:
@@ -284,8 +307,11 @@ class LocationDeleteForm(forms.Form):
 
 
 class StockForm(forms.ModelForm):
+    """Formulario para crear y editar existencias."""
 
     class Meta:
+        """Define los campos y widgets del formulario de existencias."""
+
         model = Stock
         fields = [
             "product",
@@ -327,6 +353,7 @@ class StockForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Configura las localizaciones finales y agrupa sus opciones."""
         super().__init__(*args, **kwargs)
 
         locations = (
@@ -368,6 +395,7 @@ class StockForm(forms.ModelForm):
 
 
 class StockDeleteForm(forms.Form):
+    """Formulario para confirmar la eliminación de existencias."""
 
     confirmation = forms.CharField(
         label="Producto y localización",
@@ -380,10 +408,12 @@ class StockDeleteForm(forms.Form):
     )
 
     def __init__(self, *args, stock, **kwargs):
+        """Inicializa el formulario con el registro de stock que se eliminará."""
         self.stock = stock
         super().__init__(*args, **kwargs)
 
     def clean_confirmation(self):
+        """Comprueba que los códigos introducidos identifican el registro de stock."""
         confirmation = self.cleaned_data["confirmation"].strip()
         expected = (
             f"{self.stock.product.code} - "
@@ -399,8 +429,11 @@ class StockDeleteForm(forms.Form):
 
 
 class MovementForm(forms.ModelForm):
+    """Formulario para crear la cabecera de un movimiento."""
 
     class Meta:
+        """Define los campos y widgets del formulario de movimientos."""
+
         model = Movement
         fields = [
             "movement_type",
@@ -423,8 +456,10 @@ class MovementForm(forms.ModelForm):
 
 
 class MovementLineForm(forms.ModelForm):
+    """Formulario para introducir una línea de movimiento."""
 
     def __init__(self, *args, movement_type=None, **kwargs):
+        """Configura los campos según el tipo de movimiento."""
         super().__init__(*args, **kwargs)
 
         self.movement_type = movement_type
@@ -488,6 +523,8 @@ class MovementLineForm(forms.ModelForm):
             self.fields["adjustment_direction"].required = True
 
     class Meta:
+        """Define los campos y widgets de las líneas de movimiento."""
+
         model = MovementLine
         fields = [
             "product",
@@ -524,6 +561,7 @@ class MovementLineForm(forms.ModelForm):
         }
 
     def clean_origin(self):
+        """Comprueba que el producto tenga existencias en la localización de origen."""
         origin = self.cleaned_data.get("origin")
         product = self.cleaned_data.get("product")
 
@@ -550,13 +588,16 @@ class MovementLineForm(forms.ModelForm):
 
 
 class MovementLineFormSet(BaseInlineFormSet):
+    """Gestiona y valida el conjunto de líneas de un movimiento."""
 
     def get_form_kwargs(self, index):
+        """Añade el tipo de movimiento a los argumentos de cada formulario."""
         kwargs = super().get_form_kwargs(index)
         kwargs["movement_type"] = self.instance.movement_type
         return kwargs
 
     def clean(self):
+        """Comprueba que el movimiento incluya al menos un producto."""
         super().clean()
 
         if any(self.errors):

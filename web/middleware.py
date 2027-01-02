@@ -1,4 +1,6 @@
 
+"""Controla el acceso a las rutas según el rol del usuario."""
+
 import logging
 
 from django.http import HttpResponseForbidden
@@ -9,6 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 class RoleAccessMiddleware:
+    """Restringe el acceso a las secciones según el grupo del usuario."""
 
     MANAGER_PATHS = (
         "dashboard/",
@@ -21,9 +24,12 @@ class RoleAccessMiddleware:
     )
 
     def __init__(self, get_response):
+        """Inicializa el middleware con la siguiente respuesta."""
+
         self.get_response = get_response
 
     def __call__(self, request):
+        """Comprueba los permisos del usuario antes de procesar la petición."""
 
         if not request.user.is_authenticated:
             return self.get_response(request)

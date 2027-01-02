@@ -1,4 +1,6 @@
 
+"""Vistas para la gestión del inventario y los movimientos de GestInvent."""
+
 import csv
 from uuid import UUID
 import logging
@@ -49,10 +51,15 @@ from .exports import (
     export_movements_csv,
 )
 
+
 logger = logging.getLogger(__name__)
 
+
 class RoleBasedLoginView(LoginView):
+    """Gestiona el inicio de sesión y la redirección según el rol del usuario."""
+
     def form_valid(self, form):
+        """Registra el inicio de sesión correcto y procesa el formulario."""
         response = super().form_valid(form)
 
         logger.info(
@@ -62,8 +69,8 @@ class RoleBasedLoginView(LoginView):
 
         return response
 
-
     def form_invalid(self, form):
+        """Registra los intentos fallidos de inicio de sesión."""
         username = self.request.POST.get("username", "")
 
         logger.warning(
@@ -72,8 +79,9 @@ class RoleBasedLoginView(LoginView):
         )
 
         return super().form_invalid(form)
-    
+
     def get_success_url(self):
+        """Devuelve la URL de destino según el rol del usuario."""
 
         redirect_to = self.get_redirect_url()
 
@@ -92,13 +100,16 @@ class RoleBasedLoginView(LoginView):
 
         return reverse("landing")
 
+
 def landing(request):
+    """Muestra la página de inicio de la aplicación."""
     return render(request, "landing/landing.html")
 
 
 @login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def dashboard(request):
+    """Muestra el panel principal con el resumen del inventario."""
 
     total_units = (
         Stock.objects.aggregate(total=Sum("quantity"))["total"] or 0
@@ -155,7 +166,9 @@ def dashboard(request):
         context,
     )
 
+
 def custom_404(request, exception):
+    """Muestra la página personalizada de error 404."""
     return render(
         request,
         "404.html",
@@ -166,6 +179,7 @@ def custom_404(request, exception):
 @login_required(login_url="login")
 @permission_required("web.view_product", raise_exception=True)
 def product_list(request):
+    """Muestra el listado de productos."""
     products = Product.objects.select_related("provider").order_by("code")
 
     return render(
@@ -178,6 +192,7 @@ def product_list(request):
 @login_required(login_url="login")
 @permission_required("web.add_product", raise_exception=True)
 def product_create(request):
+    """Gestiona la creación de un producto."""
     form = ProductForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
@@ -198,6 +213,7 @@ def product_create(request):
 @login_required(login_url="login")
 @permission_required("web.change_product", raise_exception=True)
 def product_update(request, pk):
+    """Gestiona la modificación de un producto existente."""
     product = get_object_or_404(Product, pk=pk)
     form = ProductForm(request.POST or None, instance=product)
 
@@ -220,6 +236,7 @@ def product_update(request, pk):
 @permission_required("web.delete_product", raise_exception=True)
 @require_http_methods(["GET", "POST"])
 def product_delete(request, pk):
+    """Gestiona la eliminación de un producto."""
     product = get_object_or_404(Product, pk=pk)
 
     form = ProductDeleteForm(
@@ -255,6 +272,7 @@ def product_delete(request, pk):
 @login_required(login_url="login")
 @permission_required("web.view_provider", raise_exception=True)
 def provider_list(request):
+    """Muestra el listado de proveedores."""
     providers = Provider.objects.order_by("name")
 
     return render(
@@ -267,6 +285,7 @@ def provider_list(request):
 @login_required(login_url="login")
 @permission_required("web.add_provider", raise_exception=True)
 def provider_create(request):
+    """Gestiona la creación de un proveedor."""
     form = ProviderForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
@@ -287,6 +306,7 @@ def provider_create(request):
 @login_required(login_url="login")
 @permission_required("web.change_provider", raise_exception=True)
 def provider_update(request, pk):
+    """Gestiona la modificación de un proveedor existente."""
     provider = get_object_or_404(Provider, pk=pk)
     form = ProviderForm(request.POST or None, instance=provider)
 
@@ -309,6 +329,7 @@ def provider_update(request, pk):
 @permission_required("web.delete_provider", raise_exception=True)
 @require_http_methods(["GET", "POST"])
 def provider_delete(request, pk):
+    """Gestiona la eliminación de un proveedor."""
     provider = get_object_or_404(Provider, pk=pk)
 
     form = ProviderDeleteForm(
@@ -344,6 +365,7 @@ def provider_delete(request, pk):
 @login_required(login_url="login")
 @permission_required("web.view_location", raise_exception=True)
 def location_list(request):
+    """Muestra el listado de localizaciones."""
     locations = Location.objects.select_related("parent").order_by("code")
 
     return render(
@@ -356,6 +378,7 @@ def location_list(request):
 @login_required(login_url="login")
 @permission_required("web.add_location", raise_exception=True)
 def location_create(request):
+    """Gestiona la creación de una localización."""
     form = LocationForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
@@ -373,6 +396,7 @@ def location_create(request):
 @login_required(login_url="login")
 @permission_required("web.change_location", raise_exception=True)
 def location_update(request, pk):
+    """Gestiona la modificación de una localización existente."""
     location = get_object_or_404(Location, pk=pk)
     form = LocationForm(request.POST or None, instance=location)
 
@@ -392,6 +416,7 @@ def location_update(request, pk):
 @permission_required("web.delete_location", raise_exception=True)
 @require_http_methods(["GET", "POST"])
 def location_delete(request, pk):
+    """Gestiona la eliminación de una localización."""
     location = get_object_or_404(Location, pk=pk)
 
     form = LocationDeleteForm(
@@ -424,6 +449,7 @@ def location_delete(request, pk):
 @login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def stock_list(request):
+    """Muestra el listado de registros de stock."""
     stocks = Stock.objects.select_related(
         "product",
         "location",
@@ -442,6 +468,7 @@ def stock_list(request):
 @login_required(login_url="login")
 @permission_required("web.add_stock", raise_exception=True)
 def stock_create(request):
+    """Gestiona la creación de un registro de stock."""
     form = StockForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
@@ -462,6 +489,7 @@ def stock_create(request):
 @login_required(login_url="login")
 @permission_required("web.change_stock", raise_exception=True)
 def stock_update(request, pk):
+    """Gestiona la modificación de un registro de stock."""
     stock = get_object_or_404(Stock, pk=pk)
     form = StockForm(request.POST or None, instance=stock)
 
@@ -484,6 +512,7 @@ def stock_update(request, pk):
 @permission_required("web.delete_stock", raise_exception=True)
 @require_http_methods(["GET", "POST"])
 def stock_delete(request, pk):
+    """Gestiona la eliminación de un registro de stock."""
     stock = get_object_or_404(Stock, pk=pk)
 
     form = StockDeleteForm(
@@ -507,13 +536,7 @@ def stock_delete(request, pk):
 
 
 def get_stock_availability():
-    """
-    Devuelve las localizaciones que tienen existencias
-    para cada producto.
-
-    Los UUID se convierten a texto para que json_script
-    pueda serializar el diccionario.
-    """
+    """Devuelve las localizaciones que tienen existencias para cada producto."""
 
     availability = {}
 
@@ -538,6 +561,7 @@ def get_stock_availability():
 @permission_required("web.add_movement", raise_exception=True)
 @require_http_methods(["GET", "POST"])
 def movement_create(request):
+    """Gestiona el registro de movimientos de inventario."""
 
     movement_form = MovementForm(
         request.POST if request.method == "POST" else None
@@ -614,6 +638,7 @@ def movement_create(request):
 @login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def warehouse(request):
+    """Muestra las localizaciones y las existencias disponibles del almacén."""
 
     # Obtenemos todas las localizaciones hoja, incluidas las vacías.
     leaf_locations = (
@@ -683,37 +708,45 @@ def warehouse(request):
         context,
     )
 
+
 @login_required(login_url="login")
 @permission_required("web.view_product", raise_exception=True)
 def product_export(request):
+    """Exporta los productos en formato CSV."""
     return export_products_csv()
 
 
 @login_required(login_url="login")
 @permission_required("web.view_provider", raise_exception=True)
 def provider_export(request):
+    """Exporta los proveedores en formato CSV."""
     return export_providers_csv()
 
 
 @login_required(login_url="login")
 @permission_required("web.view_location", raise_exception=True)
 def location_export(request):
+    """Exporta las localizaciones en formato CSV."""
     return export_locations_csv()
 
 
 @login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def stock_export(request):
+    """Exporta los registros de stock en formato CSV."""
     return export_stock_csv()
 
 
 @login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def movement_export(request):
+    """Exporta los movimientos de inventario en formato CSV."""
     return export_movements_csv()
 
 
 def get_pickup_lines(request):
+    """Obtiene las líneas de recogida aplicando los filtros recibidos."""
+
     lines = (
         MovementLine.objects
         .filter(
@@ -776,6 +809,7 @@ def get_pickup_lines(request):
 @login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def pickup_list(request):
+    """Muestra las recogidas de los instaladores y permite filtrarlas."""
     User = get_user_model()
 
     pickup_movements = Movement.objects.filter(
@@ -829,6 +863,7 @@ def pickup_list(request):
 @login_required(login_url="login")
 @permission_required("web.view_stock", raise_exception=True)
 def pickup_export(request):
+    """Exporta las recogidas de los instaladores en formato CSV."""
     pickup_lines = get_pickup_lines(request)
 
     response = HttpResponse(
@@ -871,11 +906,13 @@ def pickup_export(request):
 
 
 def is_installer(user):
+    """Comprueba si el usuario pertenece al grupo de instaladores."""
     return user.groups.filter(name="Instalador").exists()
 
 
 @login_required(login_url="login")
 def installer_home(request):
+    """Muestra al instalador los productos con existencias disponibles."""
 
     if not request.user.groups.filter(name="Instalador").exists():
         return redirect("dashboard")
@@ -928,9 +965,11 @@ def installer_home(request):
         context,
     )
 
+
 @login_required(login_url="login")
 @require_POST
 def installer_pickup(request, product_id):
+    """Registra la recogida de productos realizada por un instalador."""
 
     if not request.user.groups.filter(name="Instalador").exists():
         return redirect("dashboard")
